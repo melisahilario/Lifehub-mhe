@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'modules/habits/pages/habits_page.dart';
 import 'modules/habits/pages/progress_page.dart';
 import 'modules/habits/pages/today_page.dart';
+import 'modules/habits/pages/settings_page.dart';
 import 'modules/habits/services/reminder_service.dart';
 
 Future<void> main() async {
@@ -36,7 +37,12 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
-    final pages = const [TodayPage(), HabitsPage(), ProgressPage()];
+    final pages = const [
+      TodayPage(),
+      HabitsPage(),
+      ProgressPage(),
+      SettingsPage(),
+    ];
     return Scaffold(
       body: pages[_index],
       bottomNavigationBar: NavigationBar(
@@ -54,6 +60,10 @@ class _HomeShellState extends State<HomeShell> {
           NavigationDestination(
             icon: Icon(Icons.insights_outlined),
             label: 'Progreso',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.settings_outlined),
+            label: 'Ajustes',
           ),
         ],
       ),
