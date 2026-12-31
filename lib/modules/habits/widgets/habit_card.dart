@@ -15,6 +15,7 @@ class HabitCard extends StatelessWidget {
     required this.onToggleToday,
     required this.strength,
     required this.currentStreak,
+    this.chancesLeft = 0,
     this.onOpen,
     this.onToggleDay,
   });
@@ -25,6 +26,7 @@ class HabitCard extends StatelessWidget {
   final VoidCallback onToggleToday;
   final double strength;
   final int currentStreak;
+  final int chancesLeft;
   final VoidCallback? onOpen;
   final void Function(DateTime date)? onToggleDay;
 
@@ -183,6 +185,10 @@ class HabitCard extends StatelessWidget {
   }
 
   String _subtitle() {
+    final parts = <String>[];
+    if (chancesLeft > 0) {
+      parts.add('$chancesLeft ${chancesLeft == 1 ? 'chance' : 'chances'}');
+    }
     final parts = <String>[];
     switch (habit.kind) {
       case 1:

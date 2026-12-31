@@ -39,6 +39,7 @@ class HabitsPage extends ConsumerWidget {
                   doneToday: doneToday,
                   strength: stats.strength,
                   currentStreak: stats.current,
+                  chancesLeft: stats.chancesLeft,
                   onOpen: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
