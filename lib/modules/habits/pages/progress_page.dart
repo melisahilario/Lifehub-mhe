@@ -7,6 +7,9 @@ import '../widgets/habit_heatmap.dart';
 import '../widgets/year_heatmap.dart';
 import '../widgets/stat_donut.dart';
 import '../widgets/stat_line.dart';
+import '../widgets/stat_gauge.dart';
+import '../widgets/stat_bars.dart';
+import '../widgets/month_calendar.dart';
 
 class ProgressPage extends ConsumerWidget {
   const ProgressPage({super.key});
@@ -32,6 +35,7 @@ class ProgressPage extends ConsumerWidget {
               final hl = logsMap[h.id] ?? const <HabitLog>[];
               final stats = computeStats(h, hl);
               final lineValues = _last14(hl);
+              final barValues = _last7(hl);
               return Card(
                 margin: const EdgeInsets.only(bottom: 16),
                 shape: RoundedRectangleBorder(
@@ -73,7 +77,7 @@ class ProgressPage extends ConsumerWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
                         children: [
-                          StatDonut(
+                          StatGauge(
                             value: stats.strength,
                             color: Color(h.color),
                             label: 'Fuerza',
@@ -84,6 +88,20 @@ class ProgressPage extends ConsumerWidget {
                             label: 'Cumplido',
                           ),
                         ],
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Últimos 7 días',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      StatBars(
+                        values: barValues,
+                        color: Color(h.color),
                       ),
                       const SizedBox(height: 16),
                       Text(
@@ -98,6 +116,26 @@ class ProgressPage extends ConsumerWidget {
                       StatLine(
                         values: lineValues,
                         color: Color(h.color),
+                      ),
+                      const SizedBox(height: 16),
+                      MonthCalendar(
+                        color: Color(h.color),
+                        logs: hl,
+                        onToggleDay: (d) async {
+                          final repo = ref.read(habitRepositoryProvider);
+                          final key = dayKey(d);
+                          final exists = hl.any((l) => l.date == key);
+                          if (exists) {
+                            await repo.deleteLog(h.id, key);
+                          } else {
+                            await repo.upsertLog(HabitLog(
+                              habitId: h.id,
+                              date: key,
+                              count: 1,
+                            ));
+                          }
+                          ref.invalidate(allLogsProvider);
+                        },
                       ),
                       const SizedBox(height: 16),
                       HabitHeatmap(
@@ -151,6 +189,17 @@ class ProgressPage extends ConsumerWidget {
     final now = DateTime.now();
     final out = <double>[];
     for (var i = 13; i >= 0; i--) {
+      final d = now.subtract(Duration(days: i));
+      out.add(marked.contains(dayKey(d)) ? 1.0 : 0.0);
+    }
+    return out;
+  }
+
+  List<double> _last7(List<HabitLog> logs) {
+    final marked = logs.map((l) => l.date).toSet();
+    final now = DateTime.now();
+    final out = <double>[];
+    for (var i = 6; i >= 0; i--) {
       final d = now.subtract(Duration(days: i));
       out.add(marked.contains(dayKey(d)) ? 1.0 : 0.0);
     }
