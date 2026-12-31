@@ -1,0 +1,62 @@
+import 'package:path/path.dart' as p;
+import 'package:sqflite/sqflite.dart';
+
+class AppDatabase {
+  AppDatabase._();
+  static final AppDatabase instance = AppDatabase._();
+  Database? _db;
+
+  Future<Database> get db async {
+    _db ??= await _open();
+    return _db!;
+  }
+
+  Future<Database> _open() async {
+    final dir = await getDatabasesPath();
+    final path = p.join(dir, 'lifehub.db');
+    return openDatabase(
+      path,
+      version: 1,
+      onCreate: (db, version) async {
+        await db.execute('''
+          CREATE TABLE habits (
+            id TEXT PRIMARY KEY,
+            name TEXT NOT NULL,
+            icon TEXT NOT NULL DEFAULT 'target',
+            category TEXT NOT NULL DEFAULT '',
+            description TEXT NOT NULL DEFAULT '',
+            color INTEGER NOT NULL,
+            sortOrder INTEGER NOT NULL DEFAULT 0,
+            perDayTarget REAL NOT NULL DEFAULT 1,
+            interval INTEGER NOT NULL DEFAULT 0,
+            targetFrequency INTEGER NOT NULL DEFAULT 1,
+            scheduleWeekdays TEXT NOT NULL DEFAULT '[]',
+            scheduleEvery INTEGER NOT NULL DEFAULT 2,
+            scheduleUnit INTEGER NOT NULL DEFAULT 0,
+            kind INTEGER NOT NULL DEFAULT 0,
+            unitLabel TEXT NOT NULL DEFAULT '',
+            incrementAmount REAL NOT NULL DEFAULT 1,
+            quantKind INTEGER NOT NULL DEFAULT 0,
+            createdAt TEXT NOT NULL,
+            archivedAt TEXT,
+            restDays TEXT NOT NULL DEFAULT '[]'
+          )
+        ''');
+        await db.execute('''
+          CREATE TABLE habit_logs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            habitId TEXT NOT NULL,
+            date TEXT NOT NULL,
+            count REAL NOT NULL DEFAULT 1,
+            hour INTEGER,
+            minute INTEGER,
+            marks TEXT NOT NULL DEFAULT '[]',
+            steps TEXT NOT NULL DEFAULT '[]',
+            spent REAL NOT NULL DEFAULT 0,
+            UNIQUE(habitId, date)
+          )
+        ''');
+      },
+    );
+  }
+}
