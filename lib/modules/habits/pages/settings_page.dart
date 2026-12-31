@@ -1,9 +1,10 @@
 import 'dart:io';
-import 'package:path_provider/path_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 import '../providers.dart';
 import '../services/backup_service.dart';
+import '../widgets/style_selector.dart';
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -15,6 +16,10 @@ class SettingsPage extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          const Text('Estilo',
+              style: TextStyle(fontWeight: FontWeight.w700)),
+          const StyleSelector(),
+          const Divider(),
           ListTile(
             leading: const Icon(Icons.upload_file),
             title: const Text('Exportar backup'),
