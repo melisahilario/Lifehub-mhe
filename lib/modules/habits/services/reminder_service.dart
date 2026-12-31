@@ -32,7 +32,7 @@ class ReminderService {
       }
       final androidPlugin = _plugin.resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin>();
-      await androidPlugin?.requestExactAlarmPermission();
+      await androidPlugin?.requestExactAlarmsPermission();
     }
   }
 
