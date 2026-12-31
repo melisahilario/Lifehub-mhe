@@ -43,6 +43,9 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
   int? _reminderMinute;
   final List<String> _substeps = [];
   bool _saving = false;
+  DateTime? _vacationStart;
+  DateTime? _vacationEnd;
+  bool _archived = false;
 
   @override
   void initState() {
@@ -65,6 +68,13 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
       _reminderHour = h.reminderHour;
       _reminderMinute = h.reminderMinute;
       _substeps.addAll(h.substeps);
+      if (h.vacationStart != null) {
+        _vacationStart = DateTime.tryParse(h.vacationStart!);
+      }
+      if (h.vacationEnd != null) {
+        _vacationEnd = DateTime.tryParse(h.vacationEnd!);
+      }
+      _archived = h.archivedAt != null;
     }
   }
 
@@ -90,6 +100,23 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
       setState(() {
         _reminderHour = t.hour;
         _reminderMinute = t.minute;
+      });
+    }
+  }
+
+  Future<void> _pickVacation() async {
+    final range = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2100),
+      initialDateRange: _vacationStart != null && _vacationEnd != null
+          ? DateTimeRange(start: _vacationStart!, end: _vacationEnd!)
+          : null,
+    );
+    if (range != null) {
+      setState(() {
+        _vacationStart = range.start;
+        _vacationEnd = range.end;
       });
     }
   }
@@ -123,6 +150,12 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
         reminderHour: _reminderHour,
         reminderMinute: _reminderMinute,
         substeps: List.of(_substeps),
+        vacationStart: _vacationStart?.toIso8601String(),
+        vacationEnd: _vacationEnd?.toIso8601String(),
+        archivedAt: _archived
+            ? (widget.existing?.archivedAt ??
+                DateTime.now().toIso8601String())
+            : null,
       );
       await repo.upsertHabit(h);
       if (h.hasReminder) {
@@ -351,6 +384,39 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
                     child: const Text('Quitar'),
                   ),
               ],
+            ),
+            const SizedBox(height: 16),
+            const Text('Vacaciones', style: TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    _vacationStart == null || _vacationEnd == null
+                        ? 'Sin vacaciones'
+                        : 'Del ${_vacationStart!.day}/${_vacationStart!.month} al ${_vacationEnd!.day}/${_vacationEnd!.month}',
+                  ),
+                ),
+                TextButton(
+                  onPressed: _pickVacation,
+                  child: const Text('Elegir fechas'),
+                ),
+                if (_vacationStart != null)
+                  TextButton(
+                    onPressed: () => setState(() {
+                      _vacationStart = null;
+                      _vacationEnd = null;
+                    }),
+                    child: const Text('Quitar'),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            SwitchListTile(
+              title: const Text('Archivado'),
+              subtitle: const Text('No aparece en Hoy, pero conserva su historial'),
+              value: _archived,
+              onChanged: (v) => setState(() => _archived = v),
             ),
             const SizedBox(height: 16),
             const Text('Subpasos', style: TextStyle(fontWeight: FontWeight.w700)),

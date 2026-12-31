@@ -18,6 +18,7 @@ class HabitCard extends StatelessWidget {
     this.chancesLeft = 0,
     this.onOpen,
     this.onToggleDay,
+    this.onLongPressDay,
     this.onAddProgress,
     this.onRelapse,
     this.onToggleStep,
@@ -33,6 +34,7 @@ class HabitCard extends StatelessWidget {
   final int chancesLeft;
   final VoidCallback? onOpen;
   final void Function(DateTime date)? onToggleDay;
+  final void Function(DateTime date)? onLongPressDay;
   final VoidCallback? onAddProgress;
   final VoidCallback? onRelapse;
   final void Function(String step)? onToggleStep;
@@ -178,6 +180,7 @@ class HabitCard extends StatelessWidget {
                   color: color,
                   logs: logs,
                   onToggleDay: onToggleDay!,
+                  onLongPressDay: onLongPressDay,
                 ),
               ],
               const SizedBox(height: 12),

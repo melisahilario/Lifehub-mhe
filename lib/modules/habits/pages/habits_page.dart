@@ -154,6 +154,45 @@ class HabitsPage extends ConsumerWidget {
                       ref.invalidate(habitsProvider);
                       ref.invalidate(allLogsProvider);
                     },
+                    onLongPressDay: (d) async {
+                      final repo = ref.read(habitRepositoryProvider);
+                      final key = dayKey(d);
+                      final existing = hl.where((l) => l.date == key).firstOrNull;
+                      final ctrl = TextEditingController(text: existing?.note ?? '');
+                      final note = await showDialog<String>(
+                        context: context,
+                        builder: (ctx) => AlertDialog(
+                          title: Text('Nota del ${d.day}/${d.month}'),
+                          content: TextField(
+                            controller: ctrl,
+                            maxLines: 3,
+                            decoration: const InputDecoration(
+                              hintText: '¿Qué pasó?',
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(ctx, null),
+                              child: const Text('Cancelar'),
+                            ),
+                            TextButton(
+                              onPressed: () => Navigator.pop(ctx, ctrl.text),
+                              child: const Text('Guardar'),
+                            ),
+                          ],
+                        ),
+                      );
+                      if (note == null) return;
+                      await repo.upsertLog(HabitLog(
+                        habitId: h.id,
+                        date: key,
+                        count: existing?.count ?? 1,
+                        steps: existing?.steps ?? const [],
+                        note: note,
+                      ));
+                      ref.invalidate(allLogsProvider);
+                    },
                     onToggleDay: (d) async {
                       final repo = ref.read(habitRepositoryProvider);
                       final key = dayKey(d);

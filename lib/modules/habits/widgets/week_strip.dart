@@ -8,11 +8,13 @@ class WeekStrip extends StatelessWidget {
     required this.color,
     required this.logs,
     required this.onToggleDay,
+    this.onLongPressDay,
   });
 
   final Color color;
   final List<HabitLog> logs;
   final void Function(DateTime date) onToggleDay;
+  final void Function(DateTime date)? onLongPressDay;
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +48,7 @@ class WeekStrip extends StatelessWidget {
                 const SizedBox(height: 4),
                 GestureDetector(
                   onTap: isFuture ? null : () => onToggleDay(d),
+                  onLongPress: isFuture ? null : () => onLongPressDay?.call(d),
                   child: Container(
                     width: 28,
                     height: 28,

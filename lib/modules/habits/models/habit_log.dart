@@ -9,6 +9,7 @@ class HabitLog {
     this.marks = const [],
     this.steps = const [],
     this.spent = 0,
+    this.note = '',
   });
 
   final int? id;
@@ -20,6 +21,7 @@ class HabitLog {
   final List<int> marks;
   final List<String> steps;
   final double spent;
+  final String note;
 
   Map<String, Object?> toMap() => {
     if (id != null) 'id': id,
@@ -31,6 +33,7 @@ class HabitLog {
     'marks': marks.toString(),
     'steps': steps.toString(),
     'spent': spent,
+    'note': note,
   };
 
   factory HabitLog.fromMap(Map<String, Object?> m) => HabitLog(
@@ -43,6 +46,7 @@ class HabitLog {
     marks: _parseIntList(m['marks']),
     steps: _parseStringList(m['steps']),
     spent: ((m['spent'] ?? 0) as num).toDouble(),
+    note: (m['note'] ?? '') as String,
   );
 
   static List<int> _parseIntList(Object? v) {

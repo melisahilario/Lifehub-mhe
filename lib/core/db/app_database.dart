@@ -16,7 +16,7 @@ class AppDatabase {
     final path = p.join(dir, 'lifehub.db');
     return openDatabase(
       path,
-      version: 4,
+      version: 5,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE habits (
@@ -58,6 +58,7 @@ class AppDatabase {
             marks TEXT NOT NULL DEFAULT '[]',
             steps TEXT NOT NULL DEFAULT '[]',
             spent REAL NOT NULL DEFAULT 0,
+            note TEXT NOT NULL DEFAULT '',
             UNIQUE(habitId, date)
           )
         ''');
@@ -85,6 +86,9 @@ class AppDatabase {
               value TEXT NOT NULL
             )
           ''');
+        }
+        if (oldVersion < 5) {
+          await db.execute("ALTER TABLE habit_logs ADD COLUMN note TEXT NOT NULL DEFAULT ''");
         }
       },
     );
