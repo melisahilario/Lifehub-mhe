@@ -3,31 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/habit.dart';
 import '../models/habit_log.dart';
 import '../providers.dart';
+import '../data/streak_calculator.dart';
 import '../widgets/habit_card.dart';
 
 class HabitsPage extends ConsumerWidget {
   const HabitsPage({super.key});
-
-  String _today() {
-    final d = DateTime.now();
-    final m = d.month.toString().padLeft(2, '0');
-    final day = d.day.toString().padLeft(2, '0');
-    return '${d.year}-$m-$day';
-  }
-
-  double _strength(List<HabitLog> logs) {
-    // Fuerza simple: proporción de días con log en los últimos 30 días.
-    final now = DateTime.now();
-    var count = 0;
-    for (var i = 0; i < 30; i++) {
-      final d = now.subtract(Duration(days: i));
-      final m = d.month.toString().padLeft(2, '0');
-      final day = d.day.toString().padLeft(2, '0');
-      final key = '${d.year}-$m-$day';
-      if (logs.any((l) => l.date == key)) count++;
-    }
-    return count / 30.0;
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -47,17 +27,18 @@ class HabitsPage extends ConsumerWidget {
             itemBuilder: (_, i) {
               final h = list[i];
               final hl = logs[h.id] ?? const <HabitLog>[];
-              final doneToday = hl.any((l) => l.date == _today());
+              final today = dayKey(DateTime.now());
+              final doneToday = hl.any((l) => l.date == today);
+              final stats = computeStats(hl);
               return Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: HabitCard(
                   habit: h,
                   logs: hl,
                   doneToday: doneToday,
-                  strength: _strength(hl),
+                  strength: stats.strength,
                   onToggleToday: () async {
                     final repo = ref.read(habitRepositoryProvider);
-                    final today = _today();
                     if (doneToday) {
                       await repo.deleteLog(h.id, today);
                     } else {
@@ -69,7 +50,6 @@ class HabitsPage extends ConsumerWidget {
                         minute: DateTime.now().minute,
                       ));
                     }
-                    ref.invalidate(habitsProvider);
                     ref.invalidate(allLogsProvider);
                   },
                 ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'modules/habits/pages/habits_page.dart';
+import 'modules/habits/pages/progress_page.dart';
 
 void main() {
   runApp(const ProviderScope(child: LifeHubApp()));
@@ -14,7 +15,40 @@ class LifeHubApp extends StatelessWidget {
     return MaterialApp(
       title: 'LifeHub',
       theme: ThemeData(useMaterial3: true),
-      home: const HabitsPage(),
+      home: const HomeShell(),
+    );
+  }
+}
+
+class HomeShell extends StatefulWidget {
+  const HomeShell({super.key});
+
+  @override
+  State<HomeShell> createState() => _HomeShellState();
+}
+
+class _HomeShellState extends State<HomeShell> {
+  int _index = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final pages = const [HabitsPage(), ProgressPage()];
+    return Scaffold(
+      body: pages[_index],
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _index,
+        onDestinationSelected: (i) => setState(() => _index = i),
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.check_circle_outline),
+            label: 'Hábitos',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.insights_outlined),
+            label: 'Progreso',
+          ),
+        ],
+      ),
     );
   }
 }
