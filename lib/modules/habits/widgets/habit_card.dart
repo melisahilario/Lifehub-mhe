@@ -184,13 +184,9 @@ class HabitCard extends StatelessWidget {
     );
   }
 
-  String _subtitle() {
-    final parts = <String>[];
-    if (chancesLeft > 0) {
+  String _subtitle() {if (chancesLeft > 0) {
       parts.add('$chancesLeft ${chancesLeft == 1 ? 'chance' : 'chances'}');
-    }
-    final parts = <String>[];
-    switch (habit.kind) {
+    }switch (habit.kind) {
       case 1:
         parts.add('Evitar');
         break;
