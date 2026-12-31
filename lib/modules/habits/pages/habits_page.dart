@@ -40,12 +40,14 @@ class HabitsPage extends ConsumerWidget {
                   strength: stats.strength,
                   currentStreak: stats.current,
                   chancesLeft: stats.chancesLeft,
-                  onOpen: () {
-                    Navigator.of(context).push(
+                  onOpen: () async {
+                    await Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (_) => HabitFormPage(existing: h),
                       ),
                     );
+                    ref.invalidate(habitsProvider);
+                    ref.invalidate(allLogsProvider);
                   },
                   onToggleToday: () async {
                     final repo = ref.read(habitRepositoryProvider);
@@ -86,12 +88,14 @@ class HabitsPage extends ConsumerWidget {
         error: (e, _) => Center(child: Text('Error: $e')),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Navigator.of(context).push(
+        onPressed: () async {
+          await Navigator.of(context).push(
             MaterialPageRoute(
               builder: (_) => const HabitFormPage(),
             ),
           );
+          ref.invalidate(habitsProvider);
+          ref.invalidate(allLogsProvider);
         },
         child: const Icon(Icons.add),
       ),
