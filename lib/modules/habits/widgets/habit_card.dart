@@ -1,0 +1,218 @@
+import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../models/habit.dart';
+import '../models/habit_log.dart';
+import 'strength_bar.dart';
+
+class HabitCard extends StatelessWidget {
+  const HabitCard({
+    super.key,
+    required this.habit,
+    required this.logs,
+    required this.doneToday,
+    required this.onToggleToday,
+    required this.strength,
+    this.onOpen,
+  });
+
+  final Habit habit;
+  final List<HabitLog> logs;
+  final bool doneToday;
+  final VoidCallback onToggleToday;
+  final double strength;
+  final VoidCallback? onOpen;
+
+  Color get _color => Color(habit.color);
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final color = _color;
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: InkWell(
+        onTap: onOpen,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(
+                      color: color.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Icon(
+                      _iconFor(habit.icon),
+                      color: color,
+                      size: 24,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          habit.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          _subtitle(),
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  _TodayButton(
+                    color: color,
+                    done: doneToday,
+                    onTap: onToggleToday,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: StrengthBar(
+                      value: strength,
+                      color: color,
+                      track: scheme.surfaceContainerHighest,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    '${(strength * 100).round()}%',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _subtitle() {
+    final total = logs.length;
+    if (total == 0) return 'Sin registros';
+    return '$total ${total == 1 ? 'vez' : 'veces'}';
+  }
+
+  IconData _iconFor(String name) {
+    switch (name) {
+      case 'water':
+        return LucideIcons.droplet;
+      case 'book':
+        return LucideIcons.bookOpen;
+      case 'run':
+        return LucideIcons.footprints;
+      case 'sleep':
+        return LucideIcons.moon;
+      case 'food':
+        return LucideIcons.utensils;
+      default:
+        return LucideIcons.target;
+    }
+  }
+}
+
+class _TodayButton extends StatefulWidget {
+  const _TodayButton({
+    required this.color,
+    required this.done,
+    required this.onTap,
+  });
+
+  final Color color;
+  final bool done;
+  final VoidCallback onTap;
+
+  @override
+  State<_TodayButton> createState() => _TodayButtonState();
+}
+
+class _TodayButtonState extends State<_TodayButton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pop = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 320),
+  );
+
+  @override
+  void didUpdateWidget(_TodayButton old) {
+    super.didUpdateWidget(old);
+    if (widget.done && !old.done) {
+      _pop.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _pop.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: widget.onTap,
+      child: AnimatedBuilder(
+        animation: _pop,
+        builder: (context, child) {
+          final t = _pop.value;
+          final scale = 1 + 0.18 * (t < 0.5 ? t * 2 : (1 - t) * 2);
+          return Transform.scale(scale: scale, child: child);
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOut,
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: widget.done
+                ? widget.color
+                : widget.color.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(14),
+            border: widget.done
+                ? null
+                : Border.all(
+                    color: widget.color.withValues(alpha: 0.5),
+                    width: 1.6,
+                  ),
+          ),
+          child: Icon(
+            LucideIcons.check,
+            size: 22,
+            color: widget.done
+                ? Colors.white
+                : widget.color.withValues(alpha: 0.3),
+          ),
+        ),
+      ),
+    );
+  }
+}
