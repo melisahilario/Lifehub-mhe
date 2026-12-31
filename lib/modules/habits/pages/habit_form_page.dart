@@ -138,9 +138,11 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
       }
       ref.invalidate(habitsProvider);
       ref.invalidate(allLogsProvider);
-      if (mounted) Navigator.of(context).pop();
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted) {
+        setState(() => _saving = false);
+        Navigator.of(context).maybePop();
+      }
     }
   }
 
@@ -171,9 +173,11 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
       await ReminderService.instance.cancel(h.id.hashCode);
       ref.invalidate(habitsProvider);
       ref.invalidate(allLogsProvider);
-      if (mounted) Navigator.of(context).pop();
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted) {
+        setState(() => _saving = false);
+        Navigator.of(context).maybePop();
+      }
     }
   }
 
