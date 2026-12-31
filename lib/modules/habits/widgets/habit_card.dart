@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../models/habit.dart';
 import '../models/habit_log.dart';
+import '../data/streak_calculator.dart';
 import 'strength_bar.dart';
+import 'week_strip.dart';
 
 class HabitCard extends StatelessWidget {
   const HabitCard({
@@ -12,7 +14,9 @@ class HabitCard extends StatelessWidget {
     required this.doneToday,
     required this.onToggleToday,
     required this.strength,
+    required this.currentStreak,
     this.onOpen,
+    this.onToggleDay,
   });
 
   final Habit habit;
@@ -20,7 +24,9 @@ class HabitCard extends StatelessWidget {
   final bool doneToday;
   final VoidCallback onToggleToday;
   final double strength;
+  final int currentStreak;
   final VoidCallback? onOpen;
+  final void Function(DateTime date)? onToggleDay;
 
   Color get _color => Color(habit.color);
 
@@ -69,13 +75,38 @@ class HabitCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 2),
-                        Text(
-                          _subtitle(),
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: scheme.onSurfaceVariant,
-                          ),
+                        Row(
+                          children: [
+                            if (currentStreak > 0) ...[
+                              Icon(
+                                LucideIcons.flame,
+                                size: 14,
+                                color: color,
+                              ),
+                              const SizedBox(width: 3),
+                              Text(
+                                '$currentStreak',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w800,
+                                  color: color,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                            ],
+                            Expanded(
+                              child: Text(
+                                _subtitle(),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -88,6 +119,14 @@ class HabitCard extends StatelessWidget {
                   ),
                 ],
               ),
+              if (onToggleDay != null) ...[
+                const SizedBox(height: 14),
+                WeekStrip(
+                  color: color,
+                  logs: logs,
+                  onToggleDay: onToggleDay!,
+                ),
+              ],
               const SizedBox(height: 12),
               Row(
                 children: [

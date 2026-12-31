@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers.dart';
 import '../data/streak_calculator.dart';
-import '../models/habit.dart';
 import '../models/habit_log.dart';
 import '../widgets/habit_heatmap.dart';
+import '../widgets/year_heatmap.dart';
 
 class ProgressPage extends ConsumerWidget {
   const ProgressPage({super.key});
@@ -13,7 +13,6 @@ class ProgressPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final habits = ref.watch(habitsProvider);
     final allLogs = ref.watch(allLogsProvider);
-    final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Progreso')),
@@ -86,6 +85,20 @@ class ProgressPage extends ConsumerWidget {
                           }
                           ref.invalidate(allLogsProvider);
                         },
+                      ),
+                      const SizedBox(height: 20),
+                      Text(
+                        'Año',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      YearHeatmap(
+                        color: Color(h.color),
+                        logs: hl,
                       ),
                     ],
                   ),

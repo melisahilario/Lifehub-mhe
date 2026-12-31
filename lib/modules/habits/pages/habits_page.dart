@@ -38,6 +38,7 @@ class HabitsPage extends ConsumerWidget {
                   logs: hl,
                   doneToday: doneToday,
                   strength: stats.strength,
+                  currentStreak: stats.current,
                   onOpen: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
@@ -56,6 +57,21 @@ class HabitsPage extends ConsumerWidget {
                         count: 1,
                         hour: DateTime.now().hour,
                         minute: DateTime.now().minute,
+                      ));
+                    }
+                    ref.invalidate(allLogsProvider);
+                  },
+                  onToggleDay: (d) async {
+                    final repo = ref.read(habitRepositoryProvider);
+                    final key = dayKey(d);
+                    final exists = hl.any((l) => l.date == key);
+                    if (exists) {
+                      await repo.deleteLog(h.id, key);
+                    } else {
+                      await repo.upsertLog(HabitLog(
+                        habitId: h.id,
+                        date: key,
+                        count: 1,
                       ));
                     }
                     ref.invalidate(allLogsProvider);
