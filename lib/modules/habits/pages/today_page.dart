@@ -122,7 +122,7 @@ class _TodayCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final today = dayKey(DateTime.now());
     final doneToday = logs.any((l) => l.date == today);
-    final stats = computeStats(logs);
+    final stats = computeStats(habit, logs);
     return HabitCard(
       habit: habit,
       logs: logs,

@@ -30,7 +30,7 @@ class ProgressPage extends ConsumerWidget {
             itemBuilder: (_, i) {
               final h = list[i];
               final hl = logsMap[h.id] ?? const <HabitLog>[];
-              final stats = computeStats(hl);
+              final stats = computeStats(h, hl);
               final lineValues = _last14(hl);
               return Card(
                 margin: const EdgeInsets.only(bottom: 16),

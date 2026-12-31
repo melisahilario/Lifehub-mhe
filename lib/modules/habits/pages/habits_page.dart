@@ -35,7 +35,7 @@ class HabitsPage extends ConsumerWidget {
               final hl = logs[h.id] ?? const <HabitLog>[];
               final today = dayKey(DateTime.now());
               final doneToday = hl.any((l) => l.date == today);
-              final stats = computeStats(hl);
+              final stats = computeStats(h, hl);
 
               Widget card;
               switch (style) {

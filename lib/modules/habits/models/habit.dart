@@ -23,6 +23,8 @@ class Habit {
     this.reminderHour,
     this.reminderMinute,
     this.substeps = const [],
+    this.vacationStart,
+    this.vacationEnd,
   });
 
   final String id;
@@ -48,10 +50,16 @@ class Habit {
   final int? reminderHour;
   final int? reminderMinute;
   final List<String> substeps;
+  final String? vacationStart;
+  final String? vacationEnd;
 
   bool get hasReminder =>
       reminderHour != null && reminderMinute != null;
   bool get hasSubsteps => substeps.isNotEmpty;
+  bool get isNegative => kind == 1;
+  bool get isQuantitative => kind == 2;
+  bool get hasVacation =>
+      vacationStart != null && vacationEnd != null;
 
   Map<String, Object?> toMap() => {
     'id': id,
@@ -77,6 +85,8 @@ class Habit {
     'reminderHour': reminderHour,
     'reminderMinute': reminderMinute,
     'substeps': substeps.join('|'),
+    'vacationStart': vacationStart,
+    'vacationEnd': vacationEnd,
   };
 
   factory Habit.fromMap(Map<String, Object?> m) => Habit(
@@ -103,6 +113,8 @@ class Habit {
     reminderHour: (m['reminderHour'] as num?)?.toInt(),
     reminderMinute: (m['reminderMinute'] as num?)?.toInt(),
     substeps: _parseStringList(m['substeps']),
+    vacationStart: m['vacationStart'] as String?,
+    vacationEnd: m['vacationEnd'] as String?,
   );
 
   static List<int> _parseIntList(Object? v) {
