@@ -20,6 +20,9 @@ class Habit {
     required this.createdAt,
     this.archivedAt,
     this.restDays = const [],
+    this.reminderHour,
+    this.reminderMinute,
+    this.substeps = const [],
   });
 
   final String id;
@@ -42,6 +45,13 @@ class Habit {
   final String createdAt;
   final String? archivedAt;
   final List<int> restDays;
+  final int? reminderHour;
+  final int? reminderMinute;
+  final List<String> substeps;
+
+  bool get hasReminder =>
+      reminderHour != null && reminderMinute != null;
+  bool get hasSubsteps => substeps.isNotEmpty;
 
   Map<String, Object?> toMap() => {
     'id': id,
@@ -64,6 +74,9 @@ class Habit {
     'createdAt': createdAt,
     'archivedAt': archivedAt,
     'restDays': restDays.toString(),
+    'reminderHour': reminderHour,
+    'reminderMinute': reminderMinute,
+    'substeps': substeps.join('|'),
   };
 
   factory Habit.fromMap(Map<String, Object?> m) => Habit(
@@ -87,6 +100,9 @@ class Habit {
     createdAt: m['createdAt'] as String,
     archivedAt: m['archivedAt'] as String?,
     restDays: _parseIntList(m['restDays']),
+    reminderHour: (m['reminderHour'] as num?)?.toInt(),
+    reminderMinute: (m['reminderMinute'] as num?)?.toInt(),
+    substeps: _parseStringList(m['substeps']),
   );
 
   static List<int> _parseIntList(Object? v) {
@@ -94,5 +110,12 @@ class Habit {
     final s = v.toString().replaceAll('[', '').replaceAll(']', '');
     if (s.trim().isEmpty) return const [];
     return s.split(',').map((e) => int.tryParse(e.trim()) ?? 0).toList();
+  }
+
+  static List<String> _parseStringList(Object? v) {
+    if (v == null) return const [];
+    final s = v.toString();
+    if (s.trim().isEmpty) return const [];
+    return s.split('|').where((e) => e.trim().isNotEmpty).toList();
   }
 }

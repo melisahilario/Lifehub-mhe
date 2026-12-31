@@ -3,8 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'modules/habits/pages/habits_page.dart';
 import 'modules/habits/pages/progress_page.dart';
 import 'modules/habits/pages/today_page.dart';
+import 'modules/habits/services/reminder_service.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await ReminderService.instance.init();
   runApp(const ProviderScope(child: LifeHubApp()));
 }
 

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../models/habit.dart';
 import '../providers.dart';
+import '../services/reminder_service.dart';
 
 const _palette = <int>[
   0xFF2196F3, 0xFF4CAF50, 0xFFF44336, 0xFFFF9800,
@@ -27,6 +28,7 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
   final _descCtrl = TextEditingController();
   final _targetCtrl = TextEditingController();
   final _unitCtrl = TextEditingController();
+  final _substepCtrl = TextEditingController();
 
   int _color = _palette.first;
   String _icon = 'target';
@@ -37,6 +39,9 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
   int _scheduleEvery = 2;
   int _scheduleUnit = 0;
   final Set<int> _restDays = {};
+  int? _reminderHour;
+  int? _reminderMinute;
+  final List<String> _substeps = [];
 
   @override
   void initState() {
@@ -56,6 +61,9 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
       _scheduleEvery = h.scheduleEvery;
       _scheduleUnit = h.scheduleUnit;
       _restDays.addAll(h.restDays);
+      _reminderHour = h.reminderHour;
+      _reminderMinute = h.reminderMinute;
+      _substeps.addAll(h.substeps);
     }
   }
 
@@ -65,16 +73,34 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
     _descCtrl.dispose();
     _targetCtrl.dispose();
     _unitCtrl.dispose();
+    _substepCtrl.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickTime() async {
+    final t = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(
+        hour: _reminderHour ?? 9,
+        minute: _reminderMinute ?? 0,
+      ),
+    );
+    if (t != null) {
+      setState(() {
+        _reminderHour = t.hour;
+        _reminderMinute = t.minute;
+      });
+    }
   }
 
   Future<void> _save() async {
     final name = _nameCtrl.text.trim();
     if (name.isEmpty) return;
     final repo = ref.read(habitRepositoryProvider);
+    final id = widget.existing?.id ??
+        DateTime.now().microsecondsSinceEpoch.toString();
     final h = Habit(
-      id: widget.existing?.id ??
-          DateTime.now().microsecondsSinceEpoch.toString(),
+      id: id,
       name: name,
       icon: _icon,
       description: _descCtrl.text.trim(),
@@ -90,8 +116,22 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
       createdAt: widget.existing?.createdAt ??
           DateTime.now().toIso8601String(),
       restDays: _restDays.toList()..sort(),
+      reminderHour: _reminderHour,
+      reminderMinute: _reminderMinute,
+      substeps: List.of(_substeps),
     );
     await repo.upsertHabit(h);
+    if (h.hasReminder) {
+      await ReminderService.instance.scheduleDaily(
+        id: id.hashCode,
+        title: 'LifeHub',
+        body: 'Es hora de: $name',
+        hour: h.reminderHour!,
+        minute: h.reminderMinute!,
+      );
+    } else {
+      await ReminderService.instance.cancel(id.hashCode);
+    }
     ref.invalidate(habitsProvider);
     ref.invalidate(allLogsProvider);
     if (mounted) Navigator.of(context).pop();
@@ -119,6 +159,7 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
     );
     if (ok != true) return;
     await ref.read(habitRepositoryProvider).deleteHabit(h.id);
+    await ReminderService.instance.cancel(h.id.hashCode);
     ref.invalidate(habitsProvider);
     ref.invalidate(allLogsProvider);
     if (mounted) Navigator.of(context).pop();
@@ -193,11 +234,8 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
                     : 'Veces por mes',
                 border: const OutlineInputBorder(),
               ),
-              controller: TextEditingController(
-                text: _targetFrequency.toString(),
-              ),
-              onChanged: (v) =>
-                  _targetFrequency = int.tryParse(v) ?? _targetFrequency,
+              controller: TextEditingController(text: _targetFrequency.toString()),
+              onChanged: (v) => _targetFrequency = int.tryParse(v) ?? _targetFrequency,
             ),
           ],
           if (_interval == 3) ...[
@@ -231,27 +269,21 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
                       labelText: 'Cada X',
                       border: OutlineInputBorder(),
                     ),
-                    controller: TextEditingController(
-                      text: _scheduleEvery.toString(),
-                    ),
-                    onChanged: (v) =>
-                        _scheduleEvery = int.tryParse(v) ?? _scheduleEvery,
+                    controller: TextEditingController(text: _scheduleEvery.toString()),
+                    onChanged: (v) => _scheduleEvery = int.tryParse(v) ?? _scheduleEvery,
                   ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: DropdownButtonFormField<int>(
                     value: _scheduleUnit,
-                    decoration: const InputDecoration(
-                      border: OutlineInputBorder(),
-                    ),
+                    decoration: const InputDecoration(border: OutlineInputBorder()),
                     items: const [
                       DropdownMenuItem(value: 0, child: Text('días')),
                       DropdownMenuItem(value: 1, child: Text('semanas')),
                       DropdownMenuItem(value: 2, child: Text('meses')),
                     ],
-                    onChanged: (v) =>
-                        setState(() => _scheduleUnit = v ?? 0),
+                    onChanged: (v) => setState(() => _scheduleUnit = v ?? 0),
                   ),
                 ),
               ],
@@ -276,6 +308,69 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
               ),
             ),
           ],
+          const SizedBox(height: 16),
+          const Text('Recordatorio', style: TextStyle(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  _reminderHour == null
+                      ? 'Sin recordatorio'
+                      : 'A las ${_reminderHour.toString().padLeft(2, '0')}:${_reminderMinute.toString().padLeft(2, '0')}',
+                ),
+              ),
+              TextButton(
+                onPressed: _pickTime,
+                child: const Text('Elegir hora'),
+              ),
+              if (_reminderHour != null)
+                TextButton(
+                  onPressed: () => setState(() {
+                    _reminderHour = null;
+                    _reminderMinute = null;
+                  }),
+                  child: const Text('Quitar'),
+                ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          const Text('Subpasos', style: TextStyle(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+          for (var i = 0; i < _substeps.length; i++)
+            ListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              title: Text(_substeps[i]),
+              trailing: IconButton(
+                icon: const Icon(Icons.close),
+                onPressed: () => setState(() => _substeps.removeAt(i)),
+              ),
+            ),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _substepCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Nuevo subpaso',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+              ),
+              IconButton(
+                onPressed: () {
+                  final s = _substepCtrl.text.trim();
+                  if (s.isEmpty) return;
+                  setState(() {
+                    _substeps.add(s);
+                    _substepCtrl.clear();
+                  });
+                },
+                icon: const Icon(Icons.add),
+              ),
+            ],
+          ),
           const SizedBox(height: 16),
           const Text('Color', style: TextStyle(fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
@@ -315,21 +410,16 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: Color(_color)
-                          .withValues(alpha: _icon == ic ? 0.3 : 0.12),
+                      color: Color(_color).withValues(alpha: _icon == ic ? 0.3 : 0.12),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Icon(
-                      _iconFor(ic),
-                      color: Color(_color),
-                    ),
+                    child: Icon(_iconFor(ic), color: Color(_color)),
                   ),
                 ),
             ],
           ),
           const SizedBox(height: 16),
-          const Text('Días de descanso',
-              style: TextStyle(fontWeight: FontWeight.w700)),
+          const Text('Días de descanso', style: TextStyle(fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 6,
@@ -383,8 +473,6 @@ IconData _iconFor(String name) {
       return LucideIcons.star;
     case 'sun':
       return LucideIcons.sun;
-    case 'moon':
-      return LucideIcons.moon;
     case 'music':
       return LucideIcons.music;
     case 'code':

@@ -16,7 +16,7 @@ class AppDatabase {
     final path = p.join(dir, 'lifehub.db');
     return openDatabase(
       path,
-      version: 1,
+      version: 2,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE habits (
@@ -39,7 +39,10 @@ class AppDatabase {
             quantKind INTEGER NOT NULL DEFAULT 0,
             createdAt TEXT NOT NULL,
             archivedAt TEXT,
-            restDays TEXT NOT NULL DEFAULT '[]'
+            restDays TEXT NOT NULL DEFAULT '[]',
+            reminderHour INTEGER,
+            reminderMinute INTEGER,
+            substeps TEXT NOT NULL DEFAULT ''
           )
         ''');
         await db.execute('''
@@ -56,6 +59,13 @@ class AppDatabase {
             UNIQUE(habitId, date)
           )
         ''');
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await db.execute('ALTER TABLE habits ADD COLUMN reminderHour INTEGER');
+          await db.execute('ALTER TABLE habits ADD COLUMN reminderMinute INTEGER');
+          await db.execute("ALTER TABLE habits ADD COLUMN substeps TEXT NOT NULL DEFAULT ''");
+        }
       },
     );
   }

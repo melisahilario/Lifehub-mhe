@@ -78,11 +78,7 @@ class HabitCard extends StatelessWidget {
                         Row(
                           children: [
                             if (currentStreak > 0) ...[
-                              Icon(
-                                LucideIcons.flame,
-                                size: 14,
-                                color: color,
-                              ),
+                              Icon(LucideIcons.flame, size: 14, color: color),
                               const SizedBox(width: 3),
                               Text(
                                 '$currentStreak',
@@ -119,6 +115,37 @@ class HabitCard extends StatelessWidget {
                   ),
                 ],
               ),
+              if (habit.hasSubsteps) ...[
+                const SizedBox(height: 12),
+                Column(
+                  children: [
+                    for (final step in habit.substeps)
+                      Row(
+                        children: [
+                          Icon(
+                            doneToday
+                                ? LucideIcons.checkCircle
+                                : LucideIcons.circle,
+                            size: 16,
+                            color: doneToday
+                                ? color
+                                : scheme.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              step,
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+              ],
               if (onToggleDay != null) ...[
                 const SizedBox(height: 14),
                 WeekStrip(
@@ -183,6 +210,11 @@ class HabitCard extends StatelessWidget {
         break;
       default:
         parts.add('Diario');
+    }
+    if (habit.hasReminder) {
+      final h = habit.reminderHour.toString().padLeft(2, '0');
+      final m = habit.reminderMinute.toString().padLeft(2, '0');
+      parts.add('$h:$m');
     }
     return parts.join(' · ');
   }
