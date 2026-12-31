@@ -44,7 +44,7 @@ class SeedColorNotifier extends StateNotifier<Color> {
 
   Future<void> set(Color color) async {
     state = color;
-    await _repo.set('seedColor', color.toARGB32().toString());
+    await _repo.set('seedColor', color.value.toString());
   }
 }
 

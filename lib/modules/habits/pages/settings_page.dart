@@ -58,7 +58,7 @@ class SettingsPage extends ConsumerWidget {
                     decoration: BoxDecoration(
                       color: Color(c),
                       shape: BoxShape.circle,
-                      border: seed.toARGB32() == c
+                      border: seed.value == c
                           ? Border.all(
                               color: Theme.of(context).colorScheme.onSurface,
                               width: 3,
