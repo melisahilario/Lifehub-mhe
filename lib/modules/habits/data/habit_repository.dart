@@ -29,6 +29,14 @@ class HabitRepository {
     return rows.map(HabitLog.fromMap).toList();
   }
 
+  Future<HabitLog?> logFor(String habitId, String date) async {
+    final db = await AppDatabase.instance.db;
+    final rows = await db.query('habit_logs',
+        where: 'habitId = ? AND date = ?', whereArgs: [habitId, date], limit: 1);
+    if (rows.isEmpty) return null;
+    return HabitLog.fromMap(rows.first);
+  }
+
   Future<void> upsertLog(HabitLog log) async {
     final db = await AppDatabase.instance.db;
     await db.insert('habit_logs', log.toMap(),

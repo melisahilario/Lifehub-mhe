@@ -34,8 +34,68 @@ class HabitsPage extends ConsumerWidget {
               final h = list[i];
               final hl = logs[h.id] ?? const <HabitLog>[];
               final today = dayKey(DateTime.now());
-              final doneToday = hl.any((l) => l.date == today);
+              final todayLog = hl.where((l) => l.date == today).firstOrNull;
+              final doneToday = todayLog != null;
               final stats = computeStats(h, hl);
+
+              Future<void> toggleToday() async {
+                final repo = ref.read(habitRepositoryProvider);
+                if (doneToday) {
+                  await repo.deleteLog(h.id, today);
+                } else {
+                  await repo.upsertLog(HabitLog(
+                    habitId: h.id,
+                    date: today,
+                    count: 1,
+                    hour: DateTime.now().hour,
+                    minute: DateTime.now().minute,
+                  ));
+                }
+                ref.invalidate(allLogsProvider);
+              }
+
+              Future<void> addProgress() async {
+                final repo = ref.read(habitRepositoryProvider);
+                final current = todayLog?.count ?? 0;
+                await repo.upsertLog(HabitLog(
+                  habitId: h.id,
+                  date: today,
+                  count: current + h.incrementAmount,
+                ));
+                ref.invalidate(allLogsProvider);
+              }
+
+              Future<void> relapse() async {
+                final repo = ref.read(habitRepositoryProvider);
+                if (todayLog != null) {
+                  await repo.deleteLog(h.id, today);
+                } else {
+                  await repo.upsertLog(HabitLog(
+                    habitId: h.id,
+                    date: today,
+                    count: 1,
+                  ));
+                }
+                ref.invalidate(allLogsProvider);
+              }
+
+              Future<void> toggleStep(String step) async {
+                final repo = ref.read(habitRepositoryProvider);
+                final current = todayLog;
+                final steps = <String>{...?current?.steps};
+                if (steps.contains(step)) {
+                  steps.remove(step);
+                } else {
+                  steps.add(step);
+                }
+                await repo.upsertLog(HabitLog(
+                  habitId: h.id,
+                  date: today,
+                  count: current?.count ?? 1,
+                  steps: steps.toList(),
+                ));
+                ref.invalidate(allLogsProvider);
+              }
 
               Widget card;
               switch (style) {
@@ -44,19 +104,7 @@ class HabitsPage extends ConsumerWidget {
                     habit: h,
                     logs: hl,
                     doneToday: doneToday,
-                    onToggleToday: () async {
-                      final repo = ref.read(habitRepositoryProvider);
-                      if (doneToday) {
-                        await repo.deleteLog(h.id, today);
-                      } else {
-                        await repo.upsertLog(HabitLog(
-                          habitId: h.id,
-                          date: today,
-                          count: 1,
-                        ));
-                      }
-                      ref.invalidate(allLogsProvider);
-                    },
+                    onToggleToday: toggleToday,
                     onOpen: () async {
                       await Navigator.of(context).push(
                         MaterialPageRoute(
@@ -72,19 +120,7 @@ class HabitsPage extends ConsumerWidget {
                   card = ExpressHabitCard(
                     habit: h,
                     doneToday: doneToday,
-                    onToggleToday: () async {
-                      final repo = ref.read(habitRepositoryProvider);
-                      if (doneToday) {
-                        await repo.deleteLog(h.id, today);
-                      } else {
-                        await repo.upsertLog(HabitLog(
-                          habitId: h.id,
-                          date: today,
-                          count: 1,
-                        ));
-                      }
-                      ref.invalidate(allLogsProvider);
-                    },
+                    onToggleToday: toggleToday,
                     onOpen: () async {
                       await Navigator.of(context).push(
                         MaterialPageRoute(
@@ -104,6 +140,11 @@ class HabitsPage extends ConsumerWidget {
                     strength: stats.strength,
                     currentStreak: stats.current,
                     chancesLeft: stats.chancesLeft,
+                    todayLog: todayLog,
+                    onToggleToday: toggleToday,
+                    onAddProgress: addProgress,
+                    onRelapse: relapse,
+                    onToggleStep: toggleStep,
                     onOpen: () async {
                       await Navigator.of(context).push(
                         MaterialPageRoute(
@@ -111,21 +152,6 @@ class HabitsPage extends ConsumerWidget {
                         ),
                       );
                       ref.invalidate(habitsProvider);
-                      ref.invalidate(allLogsProvider);
-                    },
-                    onToggleToday: () async {
-                      final repo = ref.read(habitRepositoryProvider);
-                      if (doneToday) {
-                        await repo.deleteLog(h.id, today);
-                      } else {
-                        await repo.upsertLog(HabitLog(
-                          habitId: h.id,
-                          date: today,
-                          count: 1,
-                          hour: DateTime.now().hour,
-                          minute: DateTime.now().minute,
-                        ));
-                      }
                       ref.invalidate(allLogsProvider);
                     },
                     onToggleDay: (d) async {

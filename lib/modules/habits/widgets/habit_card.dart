@@ -18,6 +18,10 @@ class HabitCard extends StatelessWidget {
     this.chancesLeft = 0,
     this.onOpen,
     this.onToggleDay,
+    this.onAddProgress,
+    this.onRelapse,
+    this.onToggleStep,
+    this.todayLog,
   });
 
   final Habit habit;
@@ -29,6 +33,10 @@ class HabitCard extends StatelessWidget {
   final int chancesLeft;
   final VoidCallback? onOpen;
   final void Function(DateTime date)? onToggleDay;
+  final VoidCallback? onAddProgress;
+  final VoidCallback? onRelapse;
+  final void Function(String step)? onToggleStep;
+  final HabitLog? todayLog;
 
   Color get _color => Color(habit.color);
 
@@ -56,11 +64,7 @@ class HabitCard extends StatelessWidget {
                       color: color.withValues(alpha: 0.18),
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    child: Icon(
-                      _iconFor(habit.icon),
-                      color: color,
-                      size: 24,
-                    ),
+                    child: Icon(_iconFor(habit.icon), color: color, size: 24),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -92,6 +96,17 @@ class HabitCard extends StatelessWidget {
                               ),
                               const SizedBox(width: 8),
                             ],
+                            if (chancesLeft > 0) ...[
+                              Text(
+                                '$chancesLeft ${chancesLeft == 1 ? 'chance' : 'chances'}',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                            ],
                             Expanded(
                               child: Text(
                                 _subtitle(),
@@ -110,10 +125,14 @@ class HabitCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 14),
-                  _TodayButton(
+                  _ActionButton(
+                    habit: habit,
+                    doneToday: doneToday,
+                    todayLog: todayLog,
                     color: color,
-                    done: doneToday,
-                    onTap: onToggleToday,
+                    onToggleToday: onToggleToday,
+                    onAddProgress: onAddProgress,
+                    onRelapse: onRelapse,
                   ),
                 ],
               ),
@@ -122,28 +141,33 @@ class HabitCard extends StatelessWidget {
                 Column(
                   children: [
                     for (final step in habit.substeps)
-                      Row(
-                        children: [
-                          Icon(
-                            doneToday
-                                ? LucideIcons.checkCircle
-                                : LucideIcons.circle,
-                            size: 16,
-                            color: doneToday
-                                ? color
-                                : scheme.onSurfaceVariant,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              step,
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: scheme.onSurfaceVariant,
+                      InkWell(
+                        onTap: onToggleStep == null
+                            ? null
+                            : () => onToggleStep!(step),
+                        child: Row(
+                          children: [
+                            Icon(
+                              (todayLog?.steps.contains(step) ?? false)
+                                  ? LucideIcons.checkCircle
+                                  : LucideIcons.circle,
+                              size: 16,
+                              color: (todayLog?.steps.contains(step) ?? false)
+                                  ? color
+                                  : scheme.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                step,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: scheme.onSurfaceVariant,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                   ],
                 ),
@@ -185,15 +209,15 @@ class HabitCard extends StatelessWidget {
   }
 
   String _subtitle() {
-    final parts = <String>[];if (chancesLeft > 0) {
-      parts.add('$chancesLeft ${chancesLeft == 1 ? 'chance' : 'chances'}');
-    }switch (habit.kind) {
+    final parts = <String>[];
+    switch (habit.kind) {
       case 1:
         parts.add('Evitar');
         break;
       case 2:
         final unit = habit.unitLabel.isEmpty ? '' : ' ${habit.unitLabel}';
-        parts.add('Meta ${habit.perDayTarget.toStringAsFixed(0)}$unit');
+        final count = todayLog?.count ?? 0;
+        parts.add('$count/${habit.perDayTarget.toStringAsFixed(0)}$unit');
         break;
       default:
         parts.add('Positivo');
@@ -250,77 +274,92 @@ class HabitCard extends StatelessWidget {
   }
 }
 
-class _TodayButton extends StatefulWidget {
-  const _TodayButton({
+class _ActionButton extends StatelessWidget {
+  const _ActionButton({
+    required this.habit,
+    required this.doneToday,
+    required this.todayLog,
     required this.color,
-    required this.done,
-    required this.onTap,
+    required this.onToggleToday,
+    this.onAddProgress,
+    this.onRelapse,
   });
 
+  final Habit habit;
+  final bool doneToday;
+  final HabitLog? todayLog;
   final Color color;
-  final bool done;
-  final VoidCallback onTap;
-
-  @override
-  State<_TodayButton> createState() => _TodayButtonState();
-}
-
-class _TodayButtonState extends State<_TodayButton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _pop = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 320),
-  );
-
-  @override
-  void didUpdateWidget(_TodayButton old) {
-    super.didUpdateWidget(old);
-    if (widget.done && !old.done) {
-      _pop.forward(from: 0);
-    }
-  }
-
-  @override
-  void dispose() {
-    _pop.dispose();
-    super.dispose();
-  }
+  final VoidCallback onToggleToday;
+  final VoidCallback? onAddProgress;
+  final VoidCallback? onRelapse;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: widget.onTap,
-      child: AnimatedBuilder(
-        animation: _pop,
-        builder: (context, child) {
-          final t = _pop.value;
-          final scale = 1 + 0.18 * (t < 0.5 ? t * 2 : (1 - t) * 2);
-          return Transform.scale(scale: scale, child: child);
-        },
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 220),
-          curve: Curves.easeOut,
+    if (habit.isNegative) {
+      final relapsed = todayLog != null;
+      return GestureDetector(
+        onTap: onRelapse,
+        child: Container(
           width: 44,
           height: 44,
           decoration: BoxDecoration(
-            color: widget.done
-                ? widget.color
-                : widget.color.withValues(alpha: 0.14),
+            color: relapsed ? Colors.red : color.withValues(alpha: 0.14),
             borderRadius: BorderRadius.circular(14),
-            border: widget.done
-                ? null
-                : Border.all(
-                    color: widget.color.withValues(alpha: 0.5),
-                    width: 1.6,
-                  ),
+            border: relapsed ? null : Border.all(color: color, width: 1.6),
           ),
           child: Icon(
-            LucideIcons.check,
+            relapsed ? LucideIcons.x : LucideIcons.shield,
+            color: relapsed ? Colors.white : color,
             size: 22,
-            color: widget.done
-                ? Colors.white
-                : widget.color.withValues(alpha: 0.3),
           ),
+        ),
+      );
+    }
+    if (habit.isQuantitative) {
+      final count = todayLog?.count ?? 0;
+      final target = habit.perDayTarget;
+      final reached = target <= 0 ? count > 0 : count >= target;
+      return GestureDetector(
+        onTap: onAddProgress,
+        onLongPress: onToggleToday,
+        child: Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: reached ? color : color.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(14),
+            border: reached ? null : Border.all(color: color, width: 1.6),
+          ),
+          alignment: Alignment.center,
+          child: reached
+              ? const Icon(LucideIcons.check, color: Colors.white, size: 22)
+              : Text(
+                  '+${habit.incrementAmount.toStringAsFixed(0)}',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    color: color,
+                  ),
+                ),
+        ),
+      );
+    }
+    return GestureDetector(
+      onTap: onToggleToday,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOut,
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          color: doneToday ? color : color.withValues(alpha: 0.14),
+          borderRadius: BorderRadius.circular(14),
+          border: doneToday ? null : Border.all(color: color, width: 1.6),
+        ),
+        child: Icon(
+          LucideIcons.check,
+          size: 22,
+          color: doneToday ? Colors.white : color.withValues(alpha: 0.3),
         ),
       ),
     );
