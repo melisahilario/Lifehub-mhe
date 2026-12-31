@@ -4,6 +4,7 @@ import 'modules/habits/pages/habits_page.dart';
 import 'modules/habits/pages/progress_page.dart';
 import 'modules/habits/pages/today_page.dart';
 import 'modules/habits/pages/settings_page.dart';
+import 'modules/habits/providers/theme_provider.dart';
 import 'modules/habits/services/reminder_service.dart';
 
 Future<void> main() async {
@@ -12,14 +13,27 @@ Future<void> main() async {
   runApp(const ProviderScope(child: LifeHubApp()));
 }
 
-class LifeHubApp extends StatelessWidget {
+class LifeHubApp extends ConsumerWidget {
   const LifeHubApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final themeMode = ref.watch(themeModeProvider);
+    final seed = ref.watch(seedColorProvider);
     return MaterialApp(
       title: 'LifeHub',
-      theme: ThemeData(useMaterial3: true),
+      themeMode: themeMode,
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(seedColor: seed),
+      ),
+      darkTheme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: seed,
+          brightness: Brightness.dark,
+        ),
+      ),
       home: const HomeShell(),
     );
   }
