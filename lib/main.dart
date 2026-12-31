@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'modules/habits/pages/habits_page.dart';
 import 'modules/habits/pages/progress_page.dart';
+import 'modules/habits/pages/today_page.dart';
 
 void main() {
   runApp(const ProviderScope(child: LifeHubApp()));
@@ -32,13 +33,17 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
-    final pages = const [HabitsPage(), ProgressPage()];
+    final pages = const [TodayPage(), HabitsPage(), ProgressPage()];
     return Scaffold(
       body: pages[_index],
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
         destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.today_outlined),
+            label: 'Hoy',
+          ),
           NavigationDestination(
             icon: Icon(Icons.check_circle_outline),
             label: 'Hábitos',

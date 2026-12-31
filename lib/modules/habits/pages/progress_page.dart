@@ -5,6 +5,8 @@ import '../data/streak_calculator.dart';
 import '../models/habit_log.dart';
 import '../widgets/habit_heatmap.dart';
 import '../widgets/year_heatmap.dart';
+import '../widgets/stat_donut.dart';
+import '../widgets/stat_line.dart';
 
 class ProgressPage extends ConsumerWidget {
   const ProgressPage({super.key});
@@ -29,6 +31,7 @@ class ProgressPage extends ConsumerWidget {
               final h = list[i];
               final hl = logsMap[h.id] ?? const <HabitLog>[];
               final stats = computeStats(hl);
+              final lineValues = _last14(hl);
               return Card(
                 margin: const EdgeInsets.only(bottom: 16),
                 shape: RoundedRectangleBorder(
@@ -65,6 +68,36 @@ class ProgressPage extends ConsumerWidget {
                             value: '${(stats.strength * 100).round()}%',
                           ),
                         ],
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        children: [
+                          StatDonut(
+                            value: stats.strength,
+                            color: Color(h.color),
+                            label: 'Fuerza',
+                          ),
+                          StatDonut(
+                            value: _completionRate(hl),
+                            color: Color(h.color),
+                            label: 'Cumplido',
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Últimos 14 días',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      StatLine(
+                        values: lineValues,
+                        color: Color(h.color),
                       ),
                       const SizedBox(height: 16),
                       HabitHeatmap(
@@ -111,6 +144,29 @@ class ProgressPage extends ConsumerWidget {
         error: (e, _) => Center(child: Text('Error: $e')),
       ),
     );
+  }
+
+  List<double> _last14(List<HabitLog> logs) {
+    final marked = logs.map((l) => l.date).toSet();
+    final now = DateTime.now();
+    final out = <double>[];
+    for (var i = 13; i >= 0; i--) {
+      final d = now.subtract(Duration(days: i));
+      out.add(marked.contains(dayKey(d)) ? 1.0 : 0.0);
+    }
+    return out;
+  }
+
+  double _completionRate(List<HabitLog> logs) {
+    if (logs.isEmpty) return 0;
+    final marked = logs.map((l) => l.date).toSet();
+    final now = DateTime.now();
+    var count = 0;
+    for (var i = 0; i < 30; i++) {
+      final d = now.subtract(Duration(days: i));
+      if (marked.contains(dayKey(d))) count++;
+    }
+    return count / 30.0;
   }
 }
 
