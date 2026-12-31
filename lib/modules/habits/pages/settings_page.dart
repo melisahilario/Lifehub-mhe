@@ -5,6 +5,7 @@ import 'package:path_provider/path_provider.dart';
 import '../providers.dart';
 import '../providers/theme_provider.dart';
 import '../services/backup_service.dart';
+import '../services/import_service.dart';
 import '../widgets/style_selector.dart';
 
 const _seedPalette = <int>[
@@ -79,6 +80,47 @@ class SettingsPage extends ConsumerWidget {
               if (!context.mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text('Exportado: ${file.path}')),
+              );
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.table_chart),
+            title: const Text('Importar CSV (Loop/HabitKit)'),
+            subtitle: const Text('habit,date[,count]'),
+            onTap: () async {
+              final dir = await getApplicationDocumentsDirectory();
+              final files = dir
+                  .listSync()
+                  .whereType<File>()
+                  .where((f) => f.path.endsWith('.csv'))
+                  .toList();
+              if (files.isEmpty) {
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('No hay CSV')),
+                );
+                return;
+              }
+              final picked = await showDialog<File>(
+                context: context,
+                builder: (ctx) => SimpleDialog(
+                  title: const Text('Elige CSV'),
+                  children: [
+                    for (final f in files)
+                      SimpleDialogOption(
+                        onPressed: () => Navigator.pop(ctx, f),
+                        child: Text(f.path.split('/').last),
+                      ),
+                  ],
+                ),
+              );
+              if (picked == null) return;
+              final count = await ImportService.instance.importCsv(picked);
+              ref.invalidate(habitsProvider);
+              ref.invalidate(allLogsProvider);
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Importados $count registros')),
               );
             },
           ),
