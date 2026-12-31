@@ -1,3 +1,4 @@
+import 'package:sqflite/sqflite.dart';
 import '../../../core/db/app_database.dart';
 import '../models/habit.dart';
 import '../models/habit_log.dart';
