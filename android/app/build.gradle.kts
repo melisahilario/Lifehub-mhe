@@ -5,6 +5,10 @@ plugins {
 }
 
 android {
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+
     namespace = "com.example.lifehub"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
@@ -38,11 +42,7 @@ android {
     }
 }
 
-kotlin {
-    compilerOptions {
-        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
-    }
-}
+
 
 flutter {
     source = "../.."
