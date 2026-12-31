@@ -5,6 +5,7 @@ import '../models/habit_log.dart';
 import '../providers.dart';
 import '../data/streak_calculator.dart';
 import '../widgets/habit_card.dart';
+import 'habit_form_page.dart';
 
 class HabitsPage extends ConsumerWidget {
   const HabitsPage({super.key});
@@ -37,6 +38,13 @@ class HabitsPage extends ConsumerWidget {
                   logs: hl,
                   doneToday: doneToday,
                   strength: stats.strength,
+                  onOpen: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => HabitFormPage(existing: h),
+                      ),
+                    );
+                  },
                   onToggleToday: () async {
                     final repo = ref.read(habitRepositoryProvider);
                     if (doneToday) {
@@ -61,16 +69,12 @@ class HabitsPage extends ConsumerWidget {
         error: (e, _) => Center(child: Text('Error: $e')),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () async {
-          final repo = ref.read(habitRepositoryProvider);
-          await repo.upsertHabit(Habit(
-            id: DateTime.now().microsecondsSinceEpoch.toString(),
-            name: 'Hábito de prueba',
-            color: 0xFF2196F3,
-            createdAt: DateTime.now().toIso8601String(),
-          ));
-          ref.invalidate(habitsProvider);
-          ref.invalidate(allLogsProvider);
+        onPressed: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => const HabitFormPage(),
+            ),
+          );
         },
         child: const Icon(Icons.add),
       ),

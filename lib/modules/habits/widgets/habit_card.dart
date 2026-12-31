@@ -117,9 +117,35 @@ class HabitCard extends StatelessWidget {
   }
 
   String _subtitle() {
-    final total = logs.length;
-    if (total == 0) return 'Sin registros';
-    return '$total ${total == 1 ? 'vez' : 'veces'}';
+    final parts = <String>[];
+    switch (habit.kind) {
+      case 1:
+        parts.add('Evitar');
+        break;
+      case 2:
+        final unit = habit.unitLabel.isEmpty ? '' : ' ${habit.unitLabel}';
+        parts.add('Meta ${habit.perDayTarget.toStringAsFixed(0)}$unit');
+        break;
+      default:
+        parts.add('Positivo');
+    }
+    switch (habit.interval) {
+      case 1:
+        parts.add('${habit.targetFrequency}x semana');
+        break;
+      case 2:
+        parts.add('${habit.targetFrequency}x mes');
+        break;
+      case 3:
+        parts.add('Días ${habit.scheduleWeekdays.join(",")}');
+        break;
+      case 4:
+        parts.add('Cada ${habit.scheduleEvery}');
+        break;
+      default:
+        parts.add('Diario');
+    }
+    return parts.join(' · ');
   }
 
   IconData _iconFor(String name) {
@@ -134,6 +160,16 @@ class HabitCard extends StatelessWidget {
         return LucideIcons.moon;
       case 'food':
         return LucideIcons.utensils;
+      case 'heart':
+        return LucideIcons.heart;
+      case 'star':
+        return LucideIcons.star;
+      case 'sun':
+        return LucideIcons.sun;
+      case 'music':
+        return LucideIcons.music;
+      case 'code':
+        return LucideIcons.code;
       default:
         return LucideIcons.target;
     }
