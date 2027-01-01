@@ -27,15 +27,60 @@ class ProgressPage extends ConsumerWidget {
             return const Center(child: Text('Sin hábitos'));
           }
           final logsMap = allLogs.asData?.value ?? const {};
+          final perfect = perfectDayStreak(list, logsMap);
           return ListView.builder(
             padding: const EdgeInsets.all(16),
-            itemCount: list.length,
+            itemCount: list.length + 1,
             itemBuilder: (_, i) {
-              final h = list[i];
+              if (i == 0) {
+                return Card(
+                  margin: const EdgeInsets.only(bottom: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.emoji_events, size: 28),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Perfect day streak',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              Text(
+                                '$perfect ${perfect == 1 ? 'día' : 'días'} seguidos completando todo',
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Text(
+                          '$perfect',
+                          style: const TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }
+              final h = list[i - 1];
               final hl = logsMap[h.id] ?? const <HabitLog>[];
               final stats = computeStats(h, hl);
               final lineValues = _last14(hl);
               final barValues = _last7(hl);
+              final hourValues = consistencyByHour(hl).map((e) => e.toDouble()).toList();
+              final monthValues = completionsPerMonth(hl).map((e) => e.toDouble()).toList();
               return Card(
                 margin: const EdgeInsets.only(bottom: 16),
                 shape: RoundedRectangleBorder(
@@ -73,6 +118,16 @@ class ProgressPage extends ConsumerWidget {
                           ),
                         ],
                       ),
+                      if (stats.chancesLeft > 0) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          'Chances: ${stats.chancesLeft} (días salvados: ${stats.savedDays.length})',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 16),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -99,10 +154,7 @@ class ProgressPage extends ConsumerWidget {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      StatBars(
-                        values: barValues,
-                        color: Color(h.color),
-                      ),
+                      StatBars(values: barValues, color: Color(h.color)),
                       const SizedBox(height: 16),
                       Text(
                         'Últimos 14 días',
@@ -113,10 +165,29 @@ class ProgressPage extends ConsumerWidget {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      StatLine(
-                        values: lineValues,
-                        color: Color(h.color),
+                      StatLine(values: lineValues, color: Color(h.color)),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Consistencia por horas',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                       ),
+                      const SizedBox(height: 8),
+                      StatBars(values: hourValues, color: Color(h.color)),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Completados por mes',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      StatBars(values: monthValues, color: Color(h.color)),
                       const SizedBox(height: 16),
                       MonthCalendar(
                         color: Color(h.color),
@@ -167,10 +238,7 @@ class ProgressPage extends ConsumerWidget {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      YearHeatmap(
-                        color: Color(h.color),
-                        logs: hl,
-                      ),
+                      YearHeatmap(color: Color(h.color), logs: hl),
                     ],
                   ),
                 ),

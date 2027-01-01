@@ -8,12 +8,14 @@ class StreakStats {
     required this.total,
     required this.strength,
     required this.chancesLeft,
+    required this.savedDays,
   });
   final int current;
   final int best;
   final int total;
   final double strength;
   final int chancesLeft;
+  final List<String> savedDays;
 }
 
 String dayKey(DateTime d) {
@@ -27,9 +29,7 @@ DateTime _parse(String s) {
   return DateTime(int.parse(p[0]), int.parse(p[1]), int.parse(p[2]));
 }
 
-bool _isRestDay(Habit h, DateTime d) {
-  return h.restDays.contains(d.weekday);
-}
+bool _isRestDay(Habit h, DateTime d) => h.restDays.contains(d.weekday);
 
 bool _isVacation(Habit h, DateTime d) {
   if (!h.hasVacation) return false;
@@ -38,9 +38,8 @@ bool _isVacation(Habit h, DateTime d) {
   return !d.isBefore(start) && !d.isAfter(end);
 }
 
-bool _isOffDay(Habit h, DateTime d) {
-  return _isRestDay(h, d) || _isVacation(h, d);
-}
+bool _isOffDay(Habit h, DateTime d) =>
+    _isRestDay(h, d) || _isVacation(h, d);
 
 StreakStats computeStats(
   Habit habit,
@@ -50,9 +49,28 @@ StreakStats computeStats(
   final today = now ?? DateTime.now();
   final dates = logs.map((l) => l.date).toSet();
   final total = dates.length;
-  final todayKey = dayKey(today);
 
-  // Hábitos negativos: racha = días limpios (sin log)
+  // Chances reales: cada 30 días con al menos un log, +1 chance (máx 3)
+  final savedDays = <String>[];
+  var chancesLeft = 0;
+  if (habit.kind == 0 || habit.kind == 2) {
+    var bank = 0;
+    final start = _parse(habit.createdAt.split('T').first);
+    var d = start;
+    var daysWithLog = 0;
+    while (!d.isAfter(today)) {
+      if (dates.contains(dayKey(d))) {
+        daysWithLog++;
+        if (daysWithLog % 30 == 0 && bank < 3) {
+          bank++;
+        }
+      }
+      d = d.add(const Duration(days: 1));
+    }
+    chancesLeft = bank;
+  }
+
+  // Hábitos negativos
   if (habit.isNegative) {
     var current = 0;
     var cursor = today;
@@ -65,7 +83,6 @@ StreakStats computeStats(
       current++;
       cursor = cursor.subtract(const Duration(days: 1));
     }
-    // Mejor racha
     var best = 0;
     var run = 0;
     var d = _parse(habit.createdAt.split('T').first);
@@ -91,6 +108,7 @@ StreakStats computeStats(
       total: total,
       strength: count30 / 30.0,
       chancesLeft: 0,
+      savedDays: const [],
     );
   }
 
@@ -99,7 +117,6 @@ StreakStats computeStats(
     final isWeekly = habit.interval == 1;
     final periodLen = isWeekly ? 7 : 30;
     final target = habit.targetFrequency <= 0 ? 1 : habit.targetFrequency;
-    // Racha actual: periodos consecutivos cumplidos hacia atrás
     var current = 0;
     var cursor = today;
     while (true) {
@@ -117,7 +134,6 @@ StreakStats computeStats(
         break;
       }
     }
-    // Mejor racha
     var best = 0;
     var run = 0;
     var d = _parse(habit.createdAt.split('T').first);
@@ -147,14 +163,15 @@ StreakStats computeStats(
       best: best,
       total: total,
       strength: (count30 / 30.0).clamp(0.0, 1.0),
-      chancesLeft: 0,
+      chancesLeft: chancesLeft,
+      savedDays: const [],
     );
   }
 
-  // Diario / días concretos: racha = días consecutivos con log,
-  // saltando días de descanso y vacaciones
+  // Diario / días concretos con chances reales
   var current = 0;
   var cursor = today;
+  var usedChances = 0;
   while (true) {
     if (_isOffDay(habit, cursor)) {
       cursor = cursor.subtract(const Duration(days: 1));
@@ -162,6 +179,10 @@ StreakStats computeStats(
     }
     if (dates.contains(dayKey(cursor))) {
       current++;
+      cursor = cursor.subtract(const Duration(days: 1));
+    } else if (usedChances < chancesLeft) {
+      usedChances++;
+      savedDays.add(dayKey(cursor));
       cursor = cursor.subtract(const Duration(days: 1));
     } else {
       break;
@@ -196,6 +217,54 @@ StreakStats computeStats(
     best: best,
     total: total,
     strength: count30 / 30.0,
-    chancesLeft: 0,
+    chancesLeft: chancesLeft,
+    savedDays: savedDays,
   );
+}
+
+// Perfect day streak: días en que TODOS los hábitos activos tienen log
+int perfectDayStreak(List<Habit> habits, Map<String, List<HabitLog>> logs) {
+  final active = habits.where((h) => h.archivedAt == null).toList();
+  if (active.isEmpty) return 0;
+  final today = DateTime.now();
+  var cursor = DateTime(today.year, today.month, today.day);
+  var streak = 0;
+  while (true) {
+    final key = dayKey(cursor);
+    final allDone = active.every((h) =>
+        (logs[h.id] ?? const []).any((l) => l.date == key));
+    if (allDone) {
+      streak++;
+      cursor = cursor.subtract(const Duration(days: 1));
+    } else {
+      break;
+    }
+  }
+  return streak;
+}
+
+// Consistencia por horas: devuelve [0..23] con el conteo de logs por hora
+List<int> consistencyByHour(List<HabitLog> logs) {
+  final hours = List<int>.filled(24, 0);
+  for (final l in logs) {
+    if (l.hour != null && l.hour! >= 0 && l.hour! < 24) {
+      hours[l.hour!]++;
+    }
+  }
+  return hours;
+}
+
+// Completions per month: devuelve 12 enteros con los completados de cada mes del año
+List<int> completionsPerMonth(List<HabitLog> logs, {int? year}) {
+  final y = year ?? DateTime.now().year;
+  final months = List<int>.filled(12, 0);
+  for (final l in logs) {
+    if (l.date.length >= 7 && l.date.startsWith('$y-')) {
+      final m = int.tryParse(l.date.substring(5, 7));
+      if (m != null && m >= 1 && m <= 12) {
+        months[m - 1]++;
+      }
+    }
+  }
+  return months;
 }
