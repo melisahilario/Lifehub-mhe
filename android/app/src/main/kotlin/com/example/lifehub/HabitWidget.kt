@@ -2,6 +2,8 @@ package com.example.lifehub
 
 import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.appwidget.GlanceAppWidget
@@ -18,27 +20,27 @@ import es.antonborri.home_widget.HomeWidgetGlanceStateDefinition
 import es.antonborri.home_widget.HomeWidgetGlanceWidgetReceiver
 
 class HabitWidget : GlanceAppWidget() {
-    override val stateDefinition = HomeWidgetGlanceStateDefinition()
+    override val stateDefinition: GlanceStateDefinition<*>?
+        get() = HomeWidgetGlanceStateDefinition()
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         provideContent {
-            val state = currentState<HomeWidgetGlanceState>()
-            val prefs = state.preferences
-            val text = prefs.getString("habits_text", "Sin hábitos") ?: "Sin hábitos"
-            HabitWidgetContent(text)
+            GlanceContent(context, currentState())
         }
     }
 
     @Composable
-    private fun HabitWidgetContent(text: String) {
+    private fun GlanceContent(context: Context, currentState: HomeWidgetGlanceState) {
+        val prefs = currentState.preferences
+        val text = prefs.getString("habits_text", "Sin hábitos") ?: "Sin hábitos"
         Column(
             modifier = GlanceModifier
-                .background(ColorProvider(0xFF1E1E1E))
+                .background(Color(0xFF1E1E1E))
                 .padding(12.dp)
         ) {
             Text(
                 text = text,
-                style = TextStyle(color = ColorProvider(0xFFFFFFFF))
+                style = TextStyle(color = ColorProvider(Color(0xFFFFFFFF)))
             )
         }
     }
