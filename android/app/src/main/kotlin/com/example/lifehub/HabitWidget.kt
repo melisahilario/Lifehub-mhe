@@ -7,6 +7,7 @@ import androidx.compose.ui.unit.dp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.state.GlanceStateDefinition
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
 import androidx.glance.currentState
