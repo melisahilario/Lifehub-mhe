@@ -6,6 +6,7 @@ import '../models/app_style.dart';
 import '../providers.dart';
 import '../providers/style_provider.dart';
 import '../data/streak_calculator.dart';
+import '../services/widget_service.dart';
 import '../widgets/habit_card.dart';
 import '../widgets/minimal_habit_card.dart';
 import '../widgets/express_habit_card.dart';
@@ -52,6 +53,8 @@ class HabitsPage extends ConsumerWidget {
                   ));
                 }
                 ref.invalidate(allLogsProvider);
+                final all = ref.read(allLogsProvider).asData?.value ?? {};
+                WidgetService.instance.update(list, all);
               }
 
               Future<void> addProgress() async {
@@ -63,6 +66,8 @@ class HabitsPage extends ConsumerWidget {
                   count: current + h.incrementAmount,
                 ));
                 ref.invalidate(allLogsProvider);
+                final all = ref.read(allLogsProvider).asData?.value ?? {};
+                WidgetService.instance.update(list, all);
               }
 
               Future<void> relapse() async {
@@ -77,6 +82,8 @@ class HabitsPage extends ConsumerWidget {
                   ));
                 }
                 ref.invalidate(allLogsProvider);
+                final all = ref.read(allLogsProvider).asData?.value ?? {};
+                WidgetService.instance.update(list, all);
               }
 
               Future<void> toggleStep(String step) async {
@@ -95,6 +102,8 @@ class HabitsPage extends ConsumerWidget {
                   steps: steps.toList(),
                 ));
                 ref.invalidate(allLogsProvider);
+                final all = ref.read(allLogsProvider).asData?.value ?? {};
+                WidgetService.instance.update(list, all);
               }
 
               Widget card;
@@ -113,6 +122,8 @@ class HabitsPage extends ConsumerWidget {
                       );
                       ref.invalidate(habitsProvider);
                       ref.invalidate(allLogsProvider);
+                final all = ref.read(allLogsProvider).asData?.value ?? {};
+                WidgetService.instance.update(list, all);
                     },
                   );
                   break;
@@ -129,6 +140,8 @@ class HabitsPage extends ConsumerWidget {
                       );
                       ref.invalidate(habitsProvider);
                       ref.invalidate(allLogsProvider);
+                final all = ref.read(allLogsProvider).asData?.value ?? {};
+                WidgetService.instance.update(list, all);
                     },
                   );
                   break;
@@ -153,6 +166,8 @@ class HabitsPage extends ConsumerWidget {
                       );
                       ref.invalidate(habitsProvider);
                       ref.invalidate(allLogsProvider);
+                final all = ref.read(allLogsProvider).asData?.value ?? {};
+                WidgetService.instance.update(list, all);
                     },
                     onLongPressDay: (d) async {
                       final repo = ref.read(habitRepositoryProvider);
@@ -192,6 +207,8 @@ class HabitsPage extends ConsumerWidget {
                         note: note,
                       ));
                       ref.invalidate(allLogsProvider);
+                final all = ref.read(allLogsProvider).asData?.value ?? {};
+                WidgetService.instance.update(list, all);
                     },
                     onToggleDay: (d) async {
                       final repo = ref.read(habitRepositoryProvider);
@@ -207,6 +224,8 @@ class HabitsPage extends ConsumerWidget {
                         ));
                       }
                       ref.invalidate(allLogsProvider);
+                final all = ref.read(allLogsProvider).asData?.value ?? {};
+                WidgetService.instance.update(list, all);
                     },
                   );
               }
