@@ -6,10 +6,12 @@ import 'modules/habits/pages/today_page.dart';
 import 'modules/habits/pages/settings_page.dart';
 import 'modules/habits/providers/theme_provider.dart';
 import 'modules/habits/services/reminder_service.dart';
+import 'modules/habits/services/reminder_actions.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await ReminderService.instance.init();
+  ReminderActions.instance.register();
   runApp(const ProviderScope(child: LifeHubApp()));
 }
 

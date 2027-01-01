@@ -40,6 +40,8 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
   int _scheduleUnit = 0;
   final Set<int> _restDays = {};
   int? _reminderHour;
+  bool _keepReminding = false;
+  final Set<int> _reminderWeekdays = {};
   int? _reminderMinute;
   final List<String> _substeps = [];
   bool _saving = false;
@@ -67,6 +69,8 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
       _restDays.addAll(h.restDays);
       _reminderHour = h.reminderHour;
       _reminderMinute = h.reminderMinute;
+      _keepReminding = h.keepReminding;
+      _reminderWeekdays.addAll(h.reminderWeekdays);
       _substeps.addAll(h.substeps);
       if (h.vacationStart != null) {
         _vacationStart = DateTime.tryParse(h.vacationStart!);
@@ -149,6 +153,8 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
         restDays: _restDays.toList()..sort(),
         reminderHour: _reminderHour,
         reminderMinute: _reminderMinute,
+        keepReminding: _keepReminding,
+        reminderWeekdays: _reminderWeekdays.toList()..sort(),
         substeps: List.of(_substeps),
         vacationStart: _vacationStart?.toIso8601String(),
         vacationEnd: _vacationEnd?.toIso8601String(),
@@ -159,13 +165,28 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
       );
       await repo.upsertHabit(h);
       if (h.hasReminder) {
-        await ReminderService.instance.scheduleDaily(
-          id: id.hashCode,
-          title: 'LifeHub',
-          body: 'Es hora de: $name',
-          hour: h.reminderHour!,
-          minute: h.reminderMinute!,
-        );
+        if (h.reminderWeekdays.isEmpty) {
+          await ReminderService.instance.scheduleDaily(
+            id: id.hashCode,
+            title: 'LifeHub',
+            body: 'Es hora de: $name',
+            hour: h.reminderHour!,
+            minute: h.reminderMinute!,
+            payload: '$id|done',
+          );
+        } else {
+          for (final wd in h.reminderWeekdays) {
+            await ReminderService.instance.scheduleWeekly(
+              id: id.hashCode + wd,
+              title: 'LifeHub',
+              body: 'Es hora de: $name',
+              weekday: wd,
+              hour: h.reminderHour!,
+              minute: h.reminderMinute!,
+              payload: '$id|done',
+            );
+          }
+        }
       } else {
         await ReminderService.instance.cancel(id.hashCode);
       }
@@ -385,6 +406,34 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
                   ),
               ],
             ),
+            const SizedBox(height: 8),
+            SwitchListTile(
+              title: const Text('Seguir recordando aunque esté hecho'),
+              value: _keepReminding,
+              onChanged: (v) => setState(() => _keepReminding = v),
+            ),
+            if (_reminderHour != null) ...[
+              const SizedBox(height: 8),
+              const Text('Días del recordatorio', style: TextStyle(fontWeight: FontWeight.w600)),
+              const SizedBox(height: 4),
+              Wrap(
+                spacing: 6,
+                children: [
+                  for (var d = 1; d <= 7; d++)
+                    FilterChip(
+                      label: Text(_weekdayLabel(d)),
+                      selected: _reminderWeekdays.contains(d),
+                      onSelected: (sel) => setState(() {
+                        if (sel) {
+                          _reminderWeekdays.add(d);
+                        } else {
+                          _reminderWeekdays.remove(d);
+                        }
+                      }),
+                    ),
+                ],
+              ),
+            ],
             const SizedBox(height: 16),
             const Text('Vacaciones', style: TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
