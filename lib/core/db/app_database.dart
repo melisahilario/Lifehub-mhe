@@ -16,7 +16,7 @@ class AppDatabase {
     final path = p.join(dir, 'lifehub.db');
     return openDatabase(
       path,
-      version: 7,
+      version: 8,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE habits (
@@ -80,6 +80,20 @@ class AppDatabase {
             kind TEXT NOT NULL DEFAULT 'free'
           )
         ''');
+        await db.execute('''
+          CREATE TABLE todos (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            title TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            project TEXT NOT NULL DEFAULT '',
+            tags TEXT NOT NULL DEFAULT '',
+            done INTEGER NOT NULL DEFAULT 0,
+            dueDate TEXT,
+            repeat TEXT NOT NULL DEFAULT '',
+            pinned INTEGER NOT NULL DEFAULT 0,
+            createdAt TEXT NOT NULL
+          )
+        ''');
       },
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
@@ -115,6 +129,22 @@ class AppDatabase {
               endedAt TEXT NOT NULL,
               minutes INTEGER NOT NULL,
               kind TEXT NOT NULL DEFAULT 'free'
+            )
+          ''');
+        }
+        if (oldVersion < 8) {
+          await db.execute('''
+            CREATE TABLE todos (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              title TEXT NOT NULL,
+              notes TEXT NOT NULL DEFAULT '',
+              project TEXT NOT NULL DEFAULT '',
+              tags TEXT NOT NULL DEFAULT '',
+              done INTEGER NOT NULL DEFAULT 0,
+              dueDate TEXT,
+              repeat TEXT NOT NULL DEFAULT '',
+              pinned INTEGER NOT NULL DEFAULT 0,
+              createdAt TEXT NOT NULL
             )
           ''');
         }

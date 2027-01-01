@@ -5,6 +5,7 @@ import 'modules/habits/pages/progress_page.dart';
 import 'modules/habits/pages/today_page.dart';
 import 'modules/habits/pages/settings_page.dart';
 import 'modules/habits/pages/focus_page.dart';
+import 'modules/habits/pages/todos_page.dart';
 import 'modules/habits/providers/theme_provider.dart';
 import 'modules/habits/services/reminder_service.dart';
 import 'modules/habits/services/reminder_actions.dart';
@@ -59,6 +60,7 @@ class _HomeShellState extends State<HomeShell> {
       HabitsPage(),
       ProgressPage(),
       FocusPage(),
+      TodosPage(),
       SettingsPage(),
     ];
     return Scaffold(
@@ -82,6 +84,10 @@ class _HomeShellState extends State<HomeShell> {
           NavigationDestination(
             icon: Icon(Icons.timer_outlined),
             label: 'Foco',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.checklist_outlined),
+            label: 'To-dos',
           ),
           NavigationDestination(
             icon: Icon(Icons.settings_outlined),
