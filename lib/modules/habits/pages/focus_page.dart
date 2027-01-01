@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/focus_session.dart';
+import '../models/habit_log.dart';
 import '../providers.dart';
 import '../providers/focus_provider.dart';
 
@@ -72,7 +73,11 @@ class _FocusPageState extends ConsumerState<FocusPage> {
       final repo = ref.read(habitRepositoryProvider);
       final today = _dayKey(DateTime.now());
       final existing = await repo.logFor(_habitId!, today);
-      await repo.upsertLog(_makeLog(_habitId!, today, existing?.count ?? 0));
+      await repo.upsertLog(HabitLog(
+        habitId: _habitId!,
+        date: today,
+        count: (existing?.count ?? 0) + 1,
+      ));
       ref.invalidate(allLogsProvider);
     }
     ref.invalidate(focusSessionsProvider);
@@ -89,11 +94,6 @@ class _FocusPageState extends ConsumerState<FocusPage> {
     final m = d.month.toString().padLeft(2, '0');
     final day = d.day.toString().padLeft(2, '0');
     return '${d.year}-$m-$day';
-  }
-
-  dynamic _makeLog(String habitId, String date, double count) {
-    // import dinámico para evitar ciclo
-    return _HabitLogHelper(habitId: habitId, date: date, count: count + 1).build();
   }
 
   String _fmt(int s) {
@@ -253,17 +253,4 @@ class _FocusPageState extends ConsumerState<FocusPage> {
       ),
     );
   }
-}
-
-// Helper para no importar HabitLog aquí y evitar dependencias circulares.
-class _HabitLogHelper {
-  _HabitLogHelper({
-    required this.habitId,
-    required this.date,
-    required this.count,
-  });
-  final String habitId;
-  final String date;
-  final double count;
-  dynamic build() => throw UnimplementedError('se reemplaza en runtime');
 }

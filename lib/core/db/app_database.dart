@@ -16,7 +16,7 @@ class AppDatabase {
     final path = p.join(dir, 'lifehub.db');
     return openDatabase(
       path,
-      version: 6,
+      version: 7,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE habits (
@@ -70,6 +70,16 @@ class AppDatabase {
             value TEXT NOT NULL
           )
         ''');
+        await db.execute('''
+          CREATE TABLE focus_sessions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            habitId TEXT,
+            startedAt TEXT NOT NULL,
+            endedAt TEXT NOT NULL,
+            minutes INTEGER NOT NULL,
+            kind TEXT NOT NULL DEFAULT 'free'
+          )
+        ''');
       },
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
@@ -95,6 +105,18 @@ class AppDatabase {
         if (oldVersion < 6) {
           await db.execute('ALTER TABLE habits ADD COLUMN keepReminding INTEGER NOT NULL DEFAULT 0');
           await db.execute("ALTER TABLE habits ADD COLUMN reminderWeekdays TEXT NOT NULL DEFAULT '[]'");
+        }
+        if (oldVersion < 7) {
+          await db.execute('''
+            CREATE TABLE focus_sessions (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              habitId TEXT,
+              startedAt TEXT NOT NULL,
+              endedAt TEXT NOT NULL,
+              minutes INTEGER NOT NULL,
+              kind TEXT NOT NULL DEFAULT 'free'
+            )
+          ''');
         }
       },
     );
