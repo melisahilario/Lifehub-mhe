@@ -1,69 +1,57 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'core/theme/streak_theme.dart';
-import 'modules/habits/pages/habits_page.dart';
-import 'modules/habits/pages/progress_page.dart';
-import 'modules/habits/pages/today_page.dart';
-import 'modules/habits/pages/settings_page.dart';
-import 'modules/habits/pages/focus_page.dart';
-import 'modules/habits/pages/todos_page.dart';
-import 'modules/habits/providers/theme_provider.dart';
-import 'modules/habits/providers/profile_provider.dart';
-import 'modules/habits/services/reminder_service.dart';
-import 'modules/habits/services/reminder_actions.dart';
-import 'modules/habits/widgets/app_background.dart';
-import 'modules/habits/widgets/floating_nav.dart';
+import 'entries.dart';
+import 'habits.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await ReminderService.instance.init();
-  ReminderActions.instance.register();
-  runApp(const ProviderScope(child: LifeHubApp()));
-}
+void main() => runApp(const ProviderScope(child: LifeHub()));
 
-class LifeHubApp extends ConsumerWidget {
-  const LifeHubApp({super.key});
-
+class LifeHub extends StatelessWidget {
+  const LifeHub({super.key});
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final mode = ref.watch(themeModeProvider);
-    final bg = ref.watch(backgroundProvider);
-    return MaterialApp(
-      title: 'LifeHub',
-      themeMode: mode,
-      theme: streakTheme(Brightness.light),
-      darkTheme: streakTheme(Brightness.dark),
-      home: AppBackground(index: bg, child: const HomeShell()),
-    );
-  }
+  Widget build(BuildContext context) => MaterialApp(
+        title: 'LifeHub',
+        theme: ThemeData(colorSchemeSeed: Colors.teal),
+        darkTheme: ThemeData(
+            colorSchemeSeed: Colors.teal, brightness: Brightness.dark),
+        home: const Home(),
+      );
 }
 
-class HomeShell extends StatefulWidget {
-  const HomeShell({super.key});
-
-  @override
-  State<HomeShell> createState() => _HomeShellState();
-}
-
-class _HomeShellState extends State<HomeShell> {
-  int _index = 0;
+class Home extends StatelessWidget {
+  const Home({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final pages = const [
-      TodayPage(),
-      TodosPage(),
-      FocusPage(),
-      ProgressPage(),
-      SettingsPage(),
+    final modules = <(String, IconData, Widget)>[
+      ('Hábitos', Icons.grid_view, const HabitsPage()),
+      ('Ejercicios', Icons.fitness_center,
+          const EntriesPage('ejercicio', 'Ejercicios', 'Series o tiempo')),
+      ('Notas', Icons.note,
+          const EntriesPage('nota', 'Notas', 'Texto')),
+      ('Emociones', Icons.mood,
+          const EntriesPage('emocion', 'Emociones', '¿Por qué?')),
+      ('Pelis y streamers', Icons.movie,
+          const EntriesPage('media', 'Pelis y streamers', 'Estado o canal')),
+      ('Calendario', Icons.calendar_month, const CalendarPage()),
     ];
     return Scaffold(
-      backgroundColor: Colors.transparent,
-      extendBody: true,
-      body: pages[_index],
-      bottomNavigationBar: FloatingNav(
-        index: _index,
-        onTap: (i) => setState(() => _index = i),
+      appBar: AppBar(title: const Text('LifeHub')),
+      body: GridView.count(
+        crossAxisCount: 2,
+        padding: const EdgeInsets.all(12),
+        children: [
+          for (final (name, icon, page) in modules)
+            Card(
+              child: InkWell(
+                onTap: () => Navigator.push(
+                    context, MaterialPageRoute(builder: (_) => page)),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [Icon(icon, size: 40), Text(name)],
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

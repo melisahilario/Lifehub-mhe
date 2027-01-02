@@ -1,37 +1,17 @@
 name: lifehub
-description: App personal offline que unifica habitos, ejercicios, notas y mas.
-publish_to: 'none'
+description: App personal offline.
+publish_to: none
 version: 0.1.0+1
-
 environment:
-  sdk: '>=3.0.0 <4.0.0'
-
+  sdk: ^3.6.0
 dependencies:
   flutter:
     sdk: flutter
-  flutter_riverpod: ^2.5.1
-  drift: ^2.16.0
-  sqlite3_flutter_libs: ^0.5.20
-  path_provider: ^2.1.3
-  path: ^1.9.0
-  sqflite: ^2.3.3
-  lucide_icons_flutter: ^3.0.0
-  flutter_local_notifications: ^17.2.3
-  timezone: ^0.9.4
-  flutter_timezone: ^4.0.1
-  permission_handler: ^11.3.1
-  share_plus: ^10.0.2
-  home_widget: ^0.9.0
-  audioplayers: ^6.1.0
-  wakelock_plus: ^1.2.8
-
+  flutter_riverpod: ^3.0.0
+  drift: ^2.28.0
+  drift_flutter: ^0.2.7
 dev_dependencies:
-  flutter_test:
-    sdk: flutter
-  drift_dev: ^2.16.0
-  build_runner: ^2.4.9
-
+  drift_dev: ^2.28.0
+  build_runner: ^2.5.0
 flutter:
   uses-material-design: true
-  assets:
-    - assets/audio/
