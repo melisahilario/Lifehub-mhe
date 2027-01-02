@@ -52,6 +52,7 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
   String _coverPath = '';
   String _customIcon = '';
   bool _iconIsImage = false;
+  bool _fromLastDone = false;
 
   @override
   void initState() {
@@ -87,6 +88,7 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
       _coverPath = h.coverPath;
       _customIcon = h.customIcon;
       _iconIsImage = h.iconIsImage;
+      _fromLastDone = h.fromLastDone;
     }
   }
 
@@ -170,6 +172,7 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
         coverPath: _coverPath,
         customIcon: _customIcon,
         iconIsImage: _iconIsImage,
+        fromLastDone: _fromLastDone,
         archivedAt: _archived
             ? (widget.existing?.archivedAt ??
                 DateTime.now().toIso8601String())
@@ -472,6 +475,14 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
                   ),
               ],
             ),
+            if (_interval == 4) ...[
+              const SizedBox(height: 8),
+              SwitchListTile(
+                title: const Text('Contar desde el último hecho'),
+                value: _fromLastDone,
+                onChanged: (v) => setState(() => _fromLastDone = v),
+              ),
+            ],
             const SizedBox(height: 16),
             const Text('Portada (ruta de imagen)',
                 style: TextStyle(fontWeight: FontWeight.w700)),

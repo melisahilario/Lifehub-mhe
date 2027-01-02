@@ -29,6 +29,9 @@ class Habit {
     this.coverPath = '',
     this.customIcon = '',
     this.iconIsImage = false,
+    this.pastGoals = const {},
+    this.missReasons = const {},
+    this.fromLastDone = false,
     this.vacationStart,
     this.vacationEnd,
   });
@@ -62,6 +65,9 @@ class Habit {
   final String coverPath;
   final String customIcon;
   final bool iconIsImage;
+  final Map<String, double> pastGoals;
+  final Map<String, String> missReasons;
+  final bool fromLastDone;
   final String? vacationStart;
   final String? vacationEnd;
 
@@ -103,6 +109,9 @@ class Habit {
     'coverPath': coverPath,
     'customIcon': customIcon,
     'iconIsImage': iconIsImage,
+    'pastGoals': pastGoals.toString(),
+    'missReasons': missReasons.toString(),
+    'fromLastDone': fromLastDone,
     'vacationStart': vacationStart,
     'vacationEnd': vacationEnd,
   };
@@ -137,6 +146,9 @@ class Habit {
     coverPath: (m['coverPath'] ?? '') as String,
     customIcon: (m['customIcon'] ?? '') as String,
     iconIsImage: m['iconIsImage'] == true,
+    pastGoals: _parseDoubleMap(m['pastGoals']),
+    missReasons: _parseStringMap(m['missReasons']),
+    fromLastDone: m['fromLastDone'] == true,
     vacationStart: m['vacationStart'] as String?,
     vacationEnd: m['vacationEnd'] as String?,
   );
@@ -146,6 +158,33 @@ class Habit {
     final s = v.toString().replaceAll('[', '').replaceAll(']', '');
     if (s.trim().isEmpty) return const [];
     return s.split(',').map((e) => int.tryParse(e.trim()) ?? 0).toList();
+  }
+
+  static Map<String, double> _parseDoubleMap(Object? v) {
+    if (v == null) return const {};
+    final s = v.toString().replaceAll('{', '').replaceAll('}', '');
+    if (s.trim().isEmpty) return const {};
+    final out = <String, double>{};
+    for (final e in s.split(',')) {
+      final p = e.split(':');
+      if (p.length == 2) {
+        final d = double.tryParse(p[1].trim());
+        if (d != null) out[p[0].trim()] = d;
+      }
+    }
+    return out;
+  }
+
+  static Map<String, String> _parseStringMap(Object? v) {
+    if (v == null) return const {};
+    final s = v.toString().replaceAll('{', '').replaceAll('}', '');
+    if (s.trim().isEmpty) return const {};
+    final out = <String, String>{};
+    for (final e in s.split(',')) {
+      final p = e.split(':');
+      if (p.length == 2) out[p[0].trim()] = p[1].trim();
+    }
+    return out;
   }
 
   static List<String> _parseStringList(Object? v) {

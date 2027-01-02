@@ -5,6 +5,7 @@ import '../models/habit_log.dart';
 import '../models/app_style.dart';
 import '../providers.dart';
 import '../providers/style_provider.dart';
+import '../providers/todo_provider.dart';
 import '../data/streak_calculator.dart';
 import '../services/widget_service.dart';
 import '../widgets/habit_card.dart';
@@ -25,7 +26,9 @@ class _HabitsPageState extends ConsumerState<HabitsPage> {
   Widget build(BuildContext context) {
     final habits = ref.watch(habitsProvider);
     final allLogs = ref.watch(allLogsProvider);
+    final todosAsync = ref.watch(todosProvider);
     final style = ref.watch(styleProvider);
+    final todos = todosAsync.asData?.value ?? const [];
     return Scaffold(
       appBar: AppBar(title: const Text('Hábitos')),
       body: Stack(children: [habits.when(
@@ -70,7 +73,13 @@ class _HabitsPageState extends ConsumerState<HabitsPage> {
               final hl = logs[h.id] ?? const <HabitLog>[];
               final today = dayKey(DateTime.now());
               final todayLog = hl.where((l) => l.date == today).firstOrNull;
-              final doneToday = todayLog != null;
+              var doneToday = todayLog != null;
+              if (h.todoLink.isNotEmpty) {
+                final projectTodos = todos.where((t) => t.project == h.todoLink).toList();
+                if (projectTodos.isNotEmpty) {
+                  doneToday = projectTodos.every((t) => t.done);
+                }
+              }
               final stats = computeStats(h, hl);
 
               Future<void> toggleToday() async {
