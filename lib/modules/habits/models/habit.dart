@@ -25,6 +25,7 @@ class Habit {
     this.keepReminding = false,
     this.reminderWeekdays = const [],
     this.substeps = const [],
+    this.todoLink = '',
     this.vacationStart,
     this.vacationEnd,
   });
@@ -54,6 +55,7 @@ class Habit {
   final bool keepReminding;
   final List<int> reminderWeekdays;
   final List<String> substeps;
+  final String todoLink;
   final String? vacationStart;
   final String? vacationEnd;
 
@@ -91,6 +93,7 @@ class Habit {
     'keepReminding': keepReminding,
     'reminderWeekdays': reminderWeekdays.toString(),
     'substeps': substeps.join('|'),
+    'todoLink': todoLink,
     'vacationStart': vacationStart,
     'vacationEnd': vacationEnd,
   };
@@ -121,6 +124,7 @@ class Habit {
     keepReminding: m['keepReminding'] == true,
     reminderWeekdays: _parseIntList(m['reminderWeekdays']),
     substeps: _parseStringList(m['substeps']),
+    todoLink: (m['todoLink'] ?? '') as String,
     vacationStart: m['vacationStart'] as String?,
     vacationEnd: m['vacationEnd'] as String?,
   );

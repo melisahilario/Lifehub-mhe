@@ -48,6 +48,7 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
   DateTime? _vacationStart;
   DateTime? _vacationEnd;
   bool _archived = false;
+  String _todoLink = '';
 
   @override
   void initState() {
@@ -79,6 +80,7 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
         _vacationEnd = DateTime.tryParse(h.vacationEnd!);
       }
       _archived = h.archivedAt != null;
+      _todoLink = h.todoLink;
     }
   }
 
@@ -158,6 +160,7 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
         substeps: List.of(_substeps),
         vacationStart: _vacationStart?.toIso8601String(),
         vacationEnd: _vacationEnd?.toIso8601String(),
+        todoLink: _todoLink,
         archivedAt: _archived
             ? (widget.existing?.archivedAt ??
                 DateTime.now().toIso8601String())
@@ -459,6 +462,18 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
                     child: const Text('Quitar'),
                   ),
               ],
+            ),
+            const SizedBox(height: 16),
+            const Text('Proyecto de to-dos vinculado',
+                style: TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 8),
+            TextField(
+              controller: TextEditingController(text: _todoLink),
+              decoration: const InputDecoration(
+                labelText: 'Nombre del proyecto (vacío = ninguno)',
+                border: OutlineInputBorder(),
+              ),
+              onChanged: (v) => _todoLink = v.trim(),
             ),
             const SizedBox(height: 16),
             SwitchListTile(

@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../models/todo.dart';
 import '../utils/smart_date.dart';
 import '../providers/todo_provider.dart';
+import '../services/widget_service.dart';
 
 class TodosPage extends ConsumerWidget {
   const TodosPage({super.key});
@@ -69,6 +70,8 @@ class _TodoTile extends ConsumerWidget {
               todo.copyWith(done: !todo.done),
             );
             ref.invalidate(todosProvider);
+            final todos = ref.read(todosProvider).asData?.value ?? [];
+            WidgetService.instance.updateTodos(todos);
           },
           child: Icon(
             todo.done ? LucideIcons.checkCircle : LucideIcons.circle,
@@ -97,11 +100,15 @@ class _TodoTile extends ConsumerWidget {
             } else if (v == 'delete' && todo.id != null) {
               await ref.read(todoRepositoryProvider).delete(todo.id!);
               ref.invalidate(todosProvider);
+            final todos = ref.read(todosProvider).asData?.value ?? [];
+            WidgetService.instance.updateTodos(todos);
             } else if (v == 'pin') {
               await ref.read(todoRepositoryProvider).update(
                 todo.copyWith(pinned: !todo.pinned),
               );
               ref.invalidate(todosProvider);
+            final todos = ref.read(todosProvider).asData?.value ?? [];
+            WidgetService.instance.updateTodos(todos);
             }
           },
           itemBuilder: (_) => const [
@@ -232,6 +239,8 @@ void _showEditor(BuildContext context, WidgetRef ref, Todo? existing) {
                 await repo.update(todo);
               }
               ref.invalidate(todosProvider);
+            final todos = ref.read(todosProvider).asData?.value ?? [];
+            WidgetService.instance.updateTodos(todos);
               if (ctx.mounted) Navigator.pop(ctx);
             },
             child: const Text('Guardar'),

@@ -16,7 +16,7 @@ class AppDatabase {
     final path = p.join(dir, 'lifehub.db');
     return openDatabase(
       path,
-      version: 9,
+      version: 10,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE habits (
@@ -45,6 +45,7 @@ class AppDatabase {
             keepReminding INTEGER NOT NULL DEFAULT 0,
             reminderWeekdays TEXT NOT NULL DEFAULT '[]',
             substeps TEXT NOT NULL DEFAULT '',
+            todoLink TEXT NOT NULL DEFAULT '',
             vacationStart TEXT,
             vacationEnd TEXT
           )
@@ -163,6 +164,9 @@ class AppDatabase {
               color INTEGER NOT NULL
             )
           ''');
+        }
+        if (oldVersion < 10) {
+          await db.execute("ALTER TABLE habits ADD COLUMN todoLink TEXT NOT NULL DEFAULT ''");
         }
       },
     );

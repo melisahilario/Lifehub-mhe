@@ -28,9 +28,37 @@ class HabitsPage extends ConsumerWidget {
             return const Center(child: Text('Sin hábitos todavía'));
           }
           final logs = allLogs.asData?.value ?? const {};
-          return ListView.builder(
+          return ReorderableListView.builder(
             padding: const EdgeInsets.all(16),
             itemCount: list.length,
+            onReorder: (oldIndex, newIndex) async {
+              if (newIndex > oldIndex) newIndex -= 1;
+              final moved = list.removeAt(oldIndex);
+              list.insert(newIndex, moved);
+              final repo = ref.read(habitRepositoryProvider);
+              for (var i = 0; i < list.length; i++) {
+                final h = list[i];
+                await repo.upsertHabit(Habit(
+                  id: h.id, name: h.name, icon: h.icon,
+                  category: h.category, description: h.description,
+                  color: h.color, sortOrder: i,
+                  perDayTarget: h.perDayTarget, interval: h.interval,
+                  targetFrequency: h.targetFrequency,
+                  scheduleWeekdays: h.scheduleWeekdays,
+                  scheduleEvery: h.scheduleEvery,
+                  scheduleUnit: h.scheduleUnit, kind: h.kind,
+                  unitLabel: h.unitLabel, incrementAmount: h.incrementAmount,
+                  quantKind: h.quantKind, createdAt: h.createdAt,
+                  archivedAt: h.archivedAt, restDays: h.restDays,
+                  reminderHour: h.reminderHour, reminderMinute: h.reminderMinute,
+                  substeps: h.substeps, vacationStart: h.vacationStart,
+                  vacationEnd: h.vacationEnd, keepReminding: h.keepReminding,
+                  reminderWeekdays: h.reminderWeekdays,
+                  todoLink: h.todoLink,
+                ));
+              }
+              ref.invalidate(habitsProvider);
+            },
             itemBuilder: (_, i) {
               final h = list[i];
               final hl = logs[h.id] ?? const <HabitLog>[];
@@ -231,6 +259,7 @@ class HabitsPage extends ConsumerWidget {
               }
 
               return Padding(
+                key: ValueKey(h.id),
                 padding: const EdgeInsets.only(bottom: 12),
                 child: card,
               );
