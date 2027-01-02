@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/streak_theme.dart';
 
 class AppBackground extends StatelessWidget {
   const AppBackground({super.key, required this.index, required this.child});
@@ -7,31 +8,23 @@ class AppBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    switch (index) {
-      case 1: // degradado
-        return DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [scheme.primaryContainer, scheme.tertiaryContainer],
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final bg = dark ? kBg : const Color(0xFFF6F6F8);
+    return ColoredBox(
+      color: bg,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: CustomPaint(
+              painter: _DotsPainter(
+                dark ? const Color(0xFF1E1E1E) : const Color(0xFFE0E0E0),
+              ),
             ),
           ),
-          child: child,
-        );
-      case 2: // puntos
-        return CustomPaint(
-          painter: _DotsPainter(scheme.surfaceContainerHighest),
-          child: child,
-        );
-      case 3: // OLED negro
-        return ColoredBox(color: Colors.black, child: child);
-      case 4: // foto (placeholder)
-        return ColoredBox(color: scheme.surface, child: child);
-      default: // sólido
-        return child;
-    }
+          child,
+        ],
+      ),
+    );
   }
 }
 
@@ -42,9 +35,9 @@ class _DotsPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()..color = color;
-    for (var x = 0.0; x < size.width; x += 24) {
-      for (var y = 0.0; y < size.height; y += 24) {
-        canvas.drawCircle(Offset(x, y), 1.5, paint);
+    for (var x = 0.0; x < size.width; x += 22) {
+      for (var y = 0.0; y < size.height; y += 22) {
+        canvas.drawCircle(Offset(x, y), 1.1, paint);
       }
     }
   }

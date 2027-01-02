@@ -10,7 +10,6 @@ class WeekStrip extends StatelessWidget {
     required this.onToggleDay,
     this.onLongPressDay,
   });
-
   final Color color;
   final List<HabitLog> logs;
   final void Function(DateTime date) onToggleDay;
@@ -22,7 +21,7 @@ class WeekStrip extends StatelessWidget {
     final today = DateTime.now();
     final monday = today.subtract(Duration(days: today.weekday - 1));
     final marked = logs.map((l) => l.date).toSet();
-    const names = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+    const names = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -33,37 +32,43 @@ class WeekStrip extends StatelessWidget {
             final done = marked.contains(key);
             final isToday = dayKey(today) == key;
             final isFuture = d.isAfter(today);
-            return Column(
-              children: [
-                Text(
-                  names[i],
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: isToday ? FontWeight.w800 : FontWeight.w600,
-                    color: isToday
-                        ? scheme.onSurface
-                        : scheme.onSurfaceVariant,
-                  ),
+            return GestureDetector(
+              onTap: isFuture ? null : () => onToggleDay(d),
+              onLongPress: isFuture ? null : () => onLongPressDay?.call(d),
+              child: Container(
+                width: 42,
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                decoration: BoxDecoration(
+                  color: done
+                      ? color
+                      : scheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                  borderRadius: BorderRadius.circular(12),
+                  border: isToday
+                      ? Border.all(color: color, width: 2)
+                      : null,
                 ),
-                const SizedBox(height: 4),
-                GestureDetector(
-                  onTap: isFuture ? null : () => onToggleDay(d),
-                  onLongPress: isFuture ? null : () => onLongPressDay?.call(d),
-                  child: Container(
-                    width: 28,
-                    height: 28,
-                    decoration: BoxDecoration(
-                      color: done
-                          ? color
-                          : scheme.surfaceContainerHighest,
-                      shape: BoxShape.circle,
-                      border: isToday
-                          ? Border.all(color: color, width: 2)
-                          : null,
+                child: Column(
+                  children: [
+                    Text(
+                      '${d.day}',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                        color: done ? Colors.white : scheme.onSurface,
+                      ),
                     ),
-                  ),
+                    Text(
+                      names[i],
+                      style: TextStyle(
+                        fontSize: 8,
+                        color: done
+                            ? Colors.white70
+                            : scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             );
           }),
       ],

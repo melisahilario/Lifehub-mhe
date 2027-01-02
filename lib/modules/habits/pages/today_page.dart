@@ -18,83 +18,145 @@ class TodayPage extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Hoy')),
-      body: habits.when(
-        data: (list) {
-          if (list.isEmpty) {
-            return const Center(child: Text('Sin hábitos todavía'));
-          }
-          final logs = allLogs.asData?.value ?? const {};
-          final active = list.where((h) => h.archivedAt == null).toList();
-          final doneCount = active.where((h) {
-            final hl = logs[h.id] ?? const <HabitLog>[];
-            return hl.any((l) => l.date == today);
-          }).length;
-          final progress = active.isEmpty ? 0.0 : doneCount / active.length;
+      backgroundColor: Colors.transparent,
+      body: SafeArea(
+        child: habits.when(
+          data: (list) {
+            if (list.isEmpty) {
+              return const Center(child: Text('Sin hábitos todavía'));
+            }
+            final logs = allLogs.asData?.value ?? const {};
+            final active = list.where((h) => h.archivedAt == null).toList();
+            final doneCount = active.where((h) {
+              final hl = logs[h.id] ?? const <HabitLog>[];
+              return hl.any((l) => l.date == today);
+            }).length;
+            final progress = active.isEmpty ? 0.0 : doneCount / active.length;
 
-          return ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              Card(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+              children: [
+                Row(
+                  children: [
+                    const Text(
+                      'Hoy',
+                      style: TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const Spacer(),
+                    FilledButton.icon(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const HabitFormPage(),
+                        ),
+                      ),
+                      icon: const Icon(Icons.add, size: 18),
+                      label: const Text('Nuevo'),
+                    ),
+                  ],
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                const SizedBox(height: 16),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(18),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _dateLabel(),
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                '$doneCount de ${active.length} completados',
+                                style: const TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(
+                          width: 64,
+                          height: 64,
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              CircularProgressIndicator(
+                                value: progress,
+                                strokeWidth: 7,
+                                backgroundColor:
+                                    scheme.surfaceContainerHighest,
+                              ),
+                              Text(
+                                '${(progress * 100).round()}%',
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: scheme.surfaceContainerHighest.withValues(alpha: 0.4),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
                     children: [
-                      Text(
-                        _dateLabel(),
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: scheme.onSurfaceVariant,
+                      for (final label in const ['Semana', 'Mes', 'Año'])
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            decoration: BoxDecoration(
+                              color: label == 'Semana'
+                                  ? scheme.primary
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              label,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: label == 'Semana'
+                                    ? Colors.white
+                                    : scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        '$doneCount / ${active.length}',
-                        style: const TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(99),
-                        child: LinearProgressIndicator(
-                          value: progress,
-                          minHeight: 8,
-                          backgroundColor: scheme.surfaceContainerHighest,
-                        ),
-                      ),
                     ],
                   ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              for (final h in active) ...[
-                _TodayCard(habit: h, logs: logs[h.id] ?? const []),
-                const SizedBox(height: 12),
+                const SizedBox(height: 16),
+                for (final h in active) ...[
+                  _TodayCard(habit: h, logs: logs[h.id] ?? const []),
+                  const SizedBox(height: 12),
+                ],
               ],
-            ],
-          );
-        },
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Error: $e')),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () async {
-          await Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => const HabitFormPage(),
-            ),
-          );
-          ref.invalidate(habitsProvider);
-          ref.invalidate(allLogsProvider);
-        },
-        child: const Icon(Icons.add),
+            );
+          },
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) => Center(child: Text('Error: $e')),
+        ),
       ),
     );
   }
