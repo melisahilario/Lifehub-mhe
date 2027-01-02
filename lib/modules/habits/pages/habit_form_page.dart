@@ -49,6 +49,9 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
   DateTime? _vacationEnd;
   bool _archived = false;
   String _todoLink = '';
+  String _coverPath = '';
+  String _customIcon = '';
+  bool _iconIsImage = false;
 
   @override
   void initState() {
@@ -81,6 +84,9 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
       }
       _archived = h.archivedAt != null;
       _todoLink = h.todoLink;
+      _coverPath = h.coverPath;
+      _customIcon = h.customIcon;
+      _iconIsImage = h.iconIsImage;
     }
   }
 
@@ -161,6 +167,9 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
         vacationStart: _vacationStart?.toIso8601String(),
         vacationEnd: _vacationEnd?.toIso8601String(),
         todoLink: _todoLink,
+        coverPath: _coverPath,
+        customIcon: _customIcon,
+        iconIsImage: _iconIsImage,
         archivedAt: _archived
             ? (widget.existing?.archivedAt ??
                 DateTime.now().toIso8601String())
@@ -462,6 +471,35 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
                     child: const Text('Quitar'),
                   ),
               ],
+            ),
+            const SizedBox(height: 16),
+            const Text('Portada (ruta de imagen)',
+                style: TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 8),
+            TextField(
+              controller: TextEditingController(text: _coverPath),
+              decoration: const InputDecoration(
+                labelText: 'Ruta de la imagen',
+                border: OutlineInputBorder(),
+              ),
+              onChanged: (v) => _coverPath = v.trim(),
+            ),
+            const SizedBox(height: 16),
+            const Text('Icono propio (texto o imagen)',
+                style: TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 8),
+            TextField(
+              controller: TextEditingController(text: _customIcon),
+              decoration: const InputDecoration(
+                labelText: 'Emoji o ruta de imagen',
+                border: OutlineInputBorder(),
+              ),
+              onChanged: (v) => _customIcon = v.trim(),
+            ),
+            SwitchListTile(
+              title: const Text('El icono es una imagen'),
+              value: _iconIsImage,
+              onChanged: (v) => setState(() => _iconIsImage = v),
             ),
             const SizedBox(height: 16),
             const Text('Proyecto de to-dos vinculado',

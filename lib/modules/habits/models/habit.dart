@@ -26,6 +26,9 @@ class Habit {
     this.reminderWeekdays = const [],
     this.substeps = const [],
     this.todoLink = '',
+    this.coverPath = '',
+    this.customIcon = '',
+    this.iconIsImage = false,
     this.vacationStart,
     this.vacationEnd,
   });
@@ -56,6 +59,9 @@ class Habit {
   final List<int> reminderWeekdays;
   final List<String> substeps;
   final String todoLink;
+  final String coverPath;
+  final String customIcon;
+  final bool iconIsImage;
   final String? vacationStart;
   final String? vacationEnd;
 
@@ -94,6 +100,9 @@ class Habit {
     'reminderWeekdays': reminderWeekdays.toString(),
     'substeps': substeps.join('|'),
     'todoLink': todoLink,
+    'coverPath': coverPath,
+    'customIcon': customIcon,
+    'iconIsImage': iconIsImage,
     'vacationStart': vacationStart,
     'vacationEnd': vacationEnd,
   };
@@ -125,6 +134,9 @@ class Habit {
     reminderWeekdays: _parseIntList(m['reminderWeekdays']),
     substeps: _parseStringList(m['substeps']),
     todoLink: (m['todoLink'] ?? '') as String,
+    coverPath: (m['coverPath'] ?? '') as String,
+    customIcon: (m['customIcon'] ?? '') as String,
+    iconIsImage: m['iconIsImage'] == true,
     vacationStart: m['vacationStart'] as String?,
     vacationEnd: m['vacationEnd'] as String?,
   );

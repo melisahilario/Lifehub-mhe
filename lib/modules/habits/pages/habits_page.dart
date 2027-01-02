@@ -10,19 +10,25 @@ import '../services/widget_service.dart';
 import '../widgets/habit_card.dart';
 import '../widgets/minimal_habit_card.dart';
 import '../widgets/express_habit_card.dart';
+import '../widgets/confetti.dart';
 import 'habit_form_page.dart';
 
-class HabitsPage extends ConsumerWidget {
+class HabitsPage extends ConsumerStatefulWidget {
   const HabitsPage({super.key});
-
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HabitsPage> createState() => _HabitsPageState();
+}
+
+class _HabitsPageState extends ConsumerState<HabitsPage> {
+  bool _confetti = false;
+  @override
+  Widget build(BuildContext context) {
     final habits = ref.watch(habitsProvider);
     final allLogs = ref.watch(allLogsProvider);
     final style = ref.watch(styleProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('Hábitos')),
-      body: habits.when(
+      body: Stack(children: [habits.when(
         data: (list) {
           if (list.isEmpty) {
             return const Center(child: Text('Sin hábitos todavía'));
@@ -268,7 +274,7 @@ class HabitsPage extends ConsumerWidget {
         },
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('Error: $e')),
-      ),
+      ), ConfettiOverlay(trigger: _confetti)]),
       floatingActionButton: FloatingActionButton(
         onPressed: () async {
           await Navigator.of(context).push(

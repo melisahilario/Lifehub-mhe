@@ -8,6 +8,9 @@ import 'modules/habits/pages/focus_page.dart';
 import 'modules/habits/pages/todos_page.dart';
 import 'modules/habits/providers/theme_provider.dart';
 import 'modules/habits/providers/profile_provider.dart';
+import 'modules/habits/pages/onboarding_page.dart';
+import 'modules/habits/widgets/app_background.dart';
+import 'core/db/settings_repository.dart';
 import 'modules/habits/services/reminder_service.dart';
 import 'modules/habits/services/reminder_actions.dart';
 
@@ -52,7 +55,7 @@ class LifeHubApp extends ConsumerWidget {
         if (color == null) return child!;
         return ColoredBox(color: color, child: child);
       },
-      home: const HomeShell(),
+      home: const _Root(),
     );
   }
 }
@@ -117,5 +120,41 @@ class _HomeShellState extends State<HomeShell> {
         destinations: bottomDestinations,
       ),
     );
+  }
+}
+
+class _Root extends ConsumerStatefulWidget {
+  const _Root();
+  @override
+  ConsumerState<_Root> createState() => _RootState();
+}
+
+class _RootState extends ConsumerState<_Root> {
+  bool? _onboarded;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final v = await SettingsRepository().get('onboarded');
+    setState(() => _onboarded = v == '1');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_onboarded == null) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    if (!_onboarded!) {
+      return OnboardingPage(onDone: () async {
+        await SettingsRepository().set('onboarded', '1');
+        setState(() => _onboarded = true);
+      });
+    }
+    final bg = ref.watch(backgroundProvider);
+    return AppBackground(index: bg, child: const HomeShell());
   }
 }
