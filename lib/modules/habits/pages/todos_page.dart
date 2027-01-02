@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../models/todo.dart';
+import '../utils/smart_date.dart';
 import '../providers/todo_provider.dart';
 
 class TodosPage extends ConsumerWidget {
@@ -136,6 +137,15 @@ void _showEditor(BuildContext context, WidgetRef ref, Todo? existing) {
                   labelText: 'Título',
                   border: OutlineInputBorder(),
                 ),
+                onChanged: (v) {
+                  final smart = parseSmartDate(v);
+                  if (smart != null) {
+                    setState(() {
+                      if (smart.date != null) dueCtrl.text = smart.date!;
+                      if (smart.repeat != null) repeat = smart.repeat!;
+                    });
+                  }
+                },
               ),
               const SizedBox(height: 8),
               TextField(

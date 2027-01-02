@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import '../providers.dart';
 import '../providers/theme_provider.dart';
+import '../providers/profile_provider.dart';
+import 'categories_page.dart';
 import '../services/backup_service.dart';
 import '../services/import_service.dart';
 import '../widgets/style_selector.dart';
@@ -28,6 +30,44 @@ class SettingsPage extends ConsumerWidget {
           const Text('Estilo',
               style: TextStyle(fontWeight: FontWeight.w700)),
           const StyleSelector(),
+          const Divider(),
+          const Text('Perfil', style: TextStyle(fontWeight: FontWeight.w700)),
+          ListTile(
+            leading: const Icon(Icons.person_outline),
+            title: Text(ref.watch(profileProvider).isEmpty
+                ? 'Sin nombre'
+                : ref.watch(profileProvider)),
+            onTap: () async {
+              final ctrl = TextEditingController(text: ref.read(profileProvider));
+              final name = await showDialog<String>(
+                context: context,
+                builder: (ctx) => AlertDialog(
+                  title: const Text('Nombre de perfil'),
+                  content: TextField(controller: ctrl),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx),
+                      child: const Text('Cancelar'),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
+                      child: const Text('Guardar'),
+                    ),
+                  ],
+                ),
+              );
+              if (name != null) {
+                ref.read(profileProvider.notifier).set(name);
+              }
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.category_outlined),
+            title: const Text('Categorías'),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const CategoriesPage()),
+            ),
+          ),
           const Divider(),
           const Text('Tema',
               style: TextStyle(fontWeight: FontWeight.w700)),
